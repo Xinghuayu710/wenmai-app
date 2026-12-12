@@ -1,4 +1,4 @@
-name: Build and deploy to GitHub Pages
+name: Build static site
 
 on:
   push:
@@ -7,56 +7,38 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: build
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
       - name: Fetch source page
         run: |
-          set +e
           curl -sSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" \
             -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \
             -H "Accept-Language: zh-CN,zh;q=0.9" \
             --compressed -o raw.html \
-            -w "http=%{http_code} size=%{size_download}\n" \
-            "https://4mqhc8gre1wjc.doubao.link/app/app_17kv5ktvks9" > fetch.log 2>&1
-          echo "app_marker=$(grep -c 'id=\"app\"' raw.html)" >> fetch.log
-          echo "first_bytes=$(wc -c < raw.html)" >> fetch.log
-          echo "--- head ---" >> fetch.log
-          head -c 400 raw.html >> fetch.log
-          cat fetch.log
+            "https://4mqhc8gre1wjc.doubao.link/app/app_17kv5ktvks9"
+          rm -f debug.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
       - name: Build index.html
+        run: python3 tools/build.py raw.html index.html
+      - name: Commit built page
         run: |
-          set +e
-          python3 tools/build.py raw.html index.html >> fetch.log 2>&1
-          ls -l index.html >> fetch.log 2>&1
-      - name: Save build log
-        run: |
-          cp fetch.log debug.txt
+          rm -f raw.html
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add debug.txt
-          git commit -m "chore: build log" || true
-          git push || true
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "index.html unchanged"
+          else
+            git commit -m "chore: build index.html [skip ci]"
+            git push
+          fi
