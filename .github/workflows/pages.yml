@@ -1,4 +1,4 @@
-name: Deploy static site to Pages
+name: Build and deploy to GitHub Pages
 
 on:
   push:
@@ -22,6 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build index.html
+        run: python3 tools/build.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true
