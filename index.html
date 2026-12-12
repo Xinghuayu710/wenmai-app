@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F497D">
+<title>文脉三明 · 校园文脉文创 App</title>
+<style>
+:root{
+  --paper:#FAF8F3; --paper2:#F4F0E7; --paper3:#EDE7DA;
+  --ink:#2B2F36; --ink2:#5A6069; --muted:#878D95;
+  --blue:#1F497D; --deep:#122A4A; --inkblue:#0E2138;
+  --soft:#E8F0F8; --soft2:#F1F6FB;
+  --gold:#C4A05E; --gold2:#E4D5B6;
+  --line:rgba(31,73,125,.12); --line2:rgba(31,73,125,.07);
+  --serif:'Noto Serif SC','Source Han Serif SC','Songti SC','STSong',serif;
+  --sans:'Noto Sans SC','PingFang SC','Microsoft YaHei','Hiragino Sans GB',system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.68,.16,1);
+  --sh:0 12px 30px -22px rgba(18,42,74,.55);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);font-size:14px;line-height:1.6;color:var(--ink);
+  background:#E5DFD2;display:flex;justify-content:center;align-items:center;
+  min-height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+::-webkit-scrollbar{width:0;height:0}
+
+/* 隐藏平台预览器注入的评论/水印浮层 */
+iframe#miaoda-html-comment,iframe[src*="comment.doubao.link"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#ccm-html-header-ssr,[data-ccm-header-backdrop],.ccm-header-shell,.ccm-header-watermark{display:none!important}
+
+/* ================= 外壳 ================= */
+#app{
+  position:relative;width:100%;max-width:430px;height:100dvh;background:var(--paper);
+  display:flex;flex-direction:column;overflow:hidden;
+  background-image:radial-gradient(circle at 88% 4%,rgba(232,240,248,.7),transparent 44%);
+}
+@media(min-width:520px){
+  #app{height:min(900px,96dvh);border-radius:16px;box-shadow:0 40px 90px -50px rgba(18,42,74,.7),0 0 0 1px rgba(255,255,255,.6)}
+}
+.hdr{
+  flex:0 0 auto;height:54px;display:grid;grid-template-columns:46px 1fr 46px;align-items:center;
+  padding:0 8px;background:rgba(250,248,243,.94);border-bottom:1px solid var(--line2);
+  position:relative;z-index:5;
+}
+.hdr .ttl{
+  font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.08em;color:var(--deep);
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hdr .back,.hdr .act{
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  color:var(--deep);transition:background .25s;
+}
+.hdr .back:active,.hdr .act:active{background:rgba(31,73,125,.07)}
+.hdr .back svg,.hdr .act svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hdr .act{justify-self:end}
+#views{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;position:relative;-webkit-overflow-scrolling:touch}
+#views.slide{animation:vslide .28s var(--ease) both}
+@keyframes vslide{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+/* 底部标签栏 */
+.tabbar{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);
+  border-top:1px solid var(--line2);background:rgba(255,255,255,.96);
+  padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:6;
+}
+.tabbar button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;
+  font-size:10px;letter-spacing:.06em;color:var(--muted);position:relative;
+  transition:color .25s;
+}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.tabbar button.on{color:var(--blue);font-weight:500}
+.tabbar button.on svg{transform:translateY(-1px)}
+.tabbar .dot{
+  position:absolute;top:1px;right:calc(50% - 15px);min-width:14px;height:14px;padding:0 3px;
+  background:var(--gold);color:#fff;font-size:9px;line-height:14px;border-radius:8px;font-weight:400;
+}
+
+/* ================= 通用 ================= */
+.pad{padding:0 16px}
+.sec{margin-top:22px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+.sec-h h3{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.06em;color:var(--deep);display:flex;align-items:center;gap:7px}
+.sec-h h3::before{content:'';width:3px;height:13px;background:var(--gold);border-radius:1px}
+.sec-h .more{font-size:11px;color:var(--muted);letter-spacing:.06em;display:flex;align-items:center;gap:2px}
+.card{background:#fff;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;
+  border-radius:8px;font-size:13.5px;letter-spacing:.06em;border:1px solid var(--blue);color:var(--blue);
+  background:#fff;transition:all .25s var(--ease);
+}
+.btn:active{transform:scale(.98)}
+.btn-fill{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-ghost{border-color:var(--line);color:var(--ink2);background:rgba(255,255,255,.6)}
+.btn-block{display:flex;width:100%}
+.btn[disabled]{opacity:.42;pointer-events:none}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:100px;
+  border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink2);
+  font-size:12px;white-space:nowrap;transition:all .25s var(--ease);
+}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tag{
+  display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:3px;
+  font-size:9.5px;letter-spacing:.04em;background:rgba(196,160,94,.14);color:#8C6D32;
+}
+.tag.blue{background:var(--soft);color:var(--blue)}
+.tag.line{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.price{font-family:var(--serif);color:var(--blue);font-weight:600}
+.price i{font-style:normal;font-size:10px;margin-right:1px;font-family:var(--sans);font-weight:400}
+.chips-row{display:flex;gap:7px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.chips-row::-webkit-scrollbar{display:none}
+.empty{text-align:center;padding:54px 20px;color:var(--muted);font-size:12.5px}
+.empty svg{width:46px;height:46px;stroke:rgba(31,73,125,.2);fill:none;stroke-width:1.2;margin:0 auto 12px}
+.divider{height:1px;background:var(--line2);margin:14px 0}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ================= 首页 ================= */
+.home-top{padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-top .hi{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.05em;color:var(--deep);line-height:1.35}
+.home-top .hi span{display:block;font-family:var(--sans);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.04em;margin-top:2px}
+.pts{display:flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:100px;background:rgba(196,160,94,.12);color:#8C6D32;font-size:11px;flex-shrink:0}
+.pts b{font-family:var(--serif);font-size:13px}
+.hero-band{
+  margin:14px 16px 0;border-radius:14px;overflow:hidden;position:relative;height:132px;
+  background:linear-gradient(120deg,#17395F,#255487 60%,#1F497D);
+}
+.hero-band img.mascot{position:absolute;right:-10px;bottom:-20px;width:110px;opacity:.96}
+.hero-band .mask{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,33,56,.86) 0%,rgba(14,33,56,.55) 46%,rgba(14,33,56,0) 78%)}
+.hero-band .txt{position:absolute;left:16px;top:24px;color:#F6F2E9}
+.hero-band .txt em{font-style:normal;font-size:9.5px;letter-spacing:.26em;color:var(--gold)}
+.hero-band .txt p{font-family:var(--serif);font-size:17px;letter-spacing:.1em;margin:5px 0 8px;line-height:1.4}
+.hero-band .txt span{font-size:10.5px;color:rgba(246,242,233,.68);letter-spacing:.04em}
+.hero-band .join{position:absolute;right:14px;top:14px;font-size:10px;padding:4px 9px;border:1px solid rgba(255,255,255,.35);border-radius:100px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.08)}
+
+.story-row{display:flex;gap:11px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.story-row::-webkit-scrollbar{display:none}
+.story-card{
+  position:relative;flex:0 0 62%;max-width:230px;height:150px;border-radius:12px;overflow:hidden;
+  scroll-snap-align:start;background:var(--soft);box-shadow:var(--sh);
+}
+.story-card img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.story-card:active img{transform:scale(1.04)}
+.story-card .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,33,56,.02) 24%,rgba(14,33,56,.86))}
+.story-card .info{position:absolute;left:12px;right:12px;bottom:11px;color:#fff}
+.story-card .info em{font-style:normal;font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.68)}
+.story-card .info b{display:block;font-family:var(--serif);font-size:14px;font-weight:500;letter-spacing:.06em;margin-top:2px;line-height:1.35}
+.story-card .info .row{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:9.5px;color:rgba(255,255,255,.62)}
+.story-card .play-mini{
+  position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;
+  background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;color:var(--blue);
+}
+.story-card .play-mini svg{width:10px;height:10px;fill:currentColor;stroke:none;margin-left:1px}
+
+.prog{height:4px;border-radius:4px;background:rgba(31,73,125,.08);overflow:hidden;margin:2px 0 12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#3D6EA8);border-radius:4px;transition:width .6s var(--ease)}
+.prog.gold i{background:linear-gradient(90deg,var(--gold),#D9BE85)}
+
+.land-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.land-row:last-child{border-bottom:none}
+.land-row .thumb{width:46px;height:46px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:var(--soft);position:relative}
+.land-row .thumb img{width:100%;height:100%;object-fit:cover}
+.land-row .thumb .ph{display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--serif);font-size:16px;color:var(--blue);background:linear-gradient(135deg,#E8F0F8,#D6E4F2)}
+.land-row .meta{flex:1;min-width:0}
+.land-row .meta b{display:block;font-size:13px;font-weight:500;letter-spacing:.03em;color:var(--ink)}
+.land-row .meta span{font-size:10.5px;color:var(--muted);display:block;margin-top:1px}
+.land-row .ci{
+  flex:0 0 auto;height:28px;padding:0 12px;border-radius:100px;border:1px solid var(--blue);
+  color:var(--blue);font-size:11px;display:flex;align-items:center;gap:3px;transition:all .25s;
+}
+.land-row .ci.done{background:rgba(31,73,125,.08);border-color:transparent;color:var(--blue)}
+.land-row .ci:active{transform:scale(.96)}
+
+.puzzle-card{
+  display:flex;align-items:center;gap:12px;padding:15px 14px;border-radius:12px;
+  background:linear-gradient(120deg,#122A4A,#1F497D);color:#fff;position:relative;overflow:hidden;
+}
+.puzzle-card::after{
+  content:'?';position:absolute;right:8px;top:-14px;font-family:var(--serif);font-size:84px;
+  color:rgba(255,255,255,.06);line-height:1;
+}
+.puzzle-card .ic{width:38px;height:38px;border-radius:10px;background:rgba(196,160,94,.18);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.puzzle-card .ic svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.3}
+.puzzle-card .tx{flex:1;min-width:0}
+.puzzle-card .tx b{font-family:var(--serif);font-size:14px;letter-spacing:.08em;display:block}
+.puzzle-card .tx span{font-size:10.5px;color:rgba(255,255,255,.6);display:block;margin-top:2px}
+.puzzle-card .go{font-size:11px;padding:6px 12px;border-radius:100px;background:#fff;color:var(--deep);font-weight:500;z-index:2}
+
+/* ================= 商城 ================= */
+.search-bar{display:flex;align-items:center;gap:8px;margin:10px 16px 0;height:38px;padding:0 12px;background:#fff;border:1px solid var(--line2);border-radius:100px}
+.search-bar .ic{width:15px;height:15px;flex:0 0 auto;color:var(--muted)}
+.search-bar .ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+.search-bar input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:12.5px;color:var(--ink)}
+.search-bar input::placeholder{color:var(--muted)}
+.grid-empty{grid-column:span 2;padding:56px 0;text-align:center;font-size:12.5px;color:var(--ink2);line-height:2}
+.grid-empty span{font-size:10.5px;color:var(--muted)}
+.sticky-chips{position:sticky;top:0;z-index:4;background:rgba(250,248,243,.96);padding:9px 16px 7px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
+.sort-row{display:flex;align-items:center;justify-content:space-between;padding:9px 16px 2px;font-size:11px;color:var(--muted)}
+.sort-row .sorts{display:flex;gap:12px}
+.sort-row button{font-size:11px;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:2px}
+.sort-row button.on{color:var(--blue);font-weight:500}
+.goods-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:10px 16px 16px}
+.good-card{border-radius:11px;overflow:hidden;background:#fff;border:1px solid var(--line2);position:relative;transition:transform .2s var(--ease)}
+.good-card:active{transform:scale(.985)}
+.g-art{height:118px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.g-art svg{width:52px;height:52px;stroke:var(--blue);fill:none;stroke-width:1.05;opacity:.85}
+.g-art img{width:100%;height:100%;object-fit:cover}
+.g-art .flag{position:absolute;left:7px;top:7px;font-size:9px;padding:2px 6px;border-radius:3px;background:rgba(196,160,94,.92);color:#fff;letter-spacing:.04em}
+.g-body{padding:8px 9px 9px}
+.g-body b{display:block;font-size:12.5px;font-weight:500;line-height:1.4;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-body .sub{font-size:9.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.g-foot .price{font-size:14px}
+.g-add{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;transition:background .2s}
+.g-add:active{background:var(--gold)}
+.cartbar{
+  position:sticky;bottom:0;z-index:7;margin:0 12px 10px;height:50px;border-radius:12px;
+  background:rgba(14,33,56,.96);color:#fff;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;
+  box-shadow:0 14px 30px -18px rgba(14,33,56,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.cartbar .sum{flex:1;font-size:11px;color:rgba(255,255,255,.6);display:flex;align-items:baseline;gap:5px}
+.cartbar .sum b{font-family:var(--serif);font-size:17px;color:#fff}
+.cartbar button{height:36px;padding:0 18px;border-radius:8px;background:var(--gold);color:#fff;font-size:12.5px;letter-spacing:.06em}
+.cartbar .ci{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;background:rgba(255,255,255,.1)}
+.cartbar .ci svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.4}
+.cartbar .ci em{position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:var(--gold);font-style:normal;font-size:9px;line-height:15px;text-align:center;padding:0 3px}
+
+/* ================= 商品详情 ================= */
+.gallery{height:250px;background:var(--paper2);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gallery svg.big{width:120px;height:120px;stroke:var(--blue);fill:none;stroke-width:.9;opacity:.9}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.gallery .dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.gallery .dots i{width:5px;height:5px;border-radius:50%;background:rgba(31,73,125,.22)}
+.gallery .dots i.on{background:var(--blue);width:12px;border-radius:3px}
+.d-body{padding:16px}
+.d-price{display:flex;align-items:baseline;gap:8px}
+.d-price .price{font-size:26px}
+.d-price .old{font-size:11px;color:var(--muted);text-decoration:line-through}
+.d-price .sold{margin-left:auto;font-size:10.5px;color:var(--muted)}
+.d-title{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.04em;color:var(--deep);margin-top:6px;line-height:1.45}
+.d-sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+.d-tags{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.d-spec{margin-top:16px}
+.d-spec h4{font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:8px;font-weight:400}
+.spec-row{display:flex;gap:7px;flex-wrap:wrap}
+.spec{height:30px;padding:0 13px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--ink2);display:flex;align-items:center;transition:all .2s}
+.spec.on{border-color:var(--blue);color:var(--blue);background:var(--soft2);font-weight:500}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:30px}
+.qty button{width:30px;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:15px}
+.qty button:active{background:var(--soft)}
+.qty span{min-width:32px;text-align:center;font-size:12.5px}
+.d-info{margin-top:18px;border-top:1px solid var(--line2);padding-top:14px;font-size:12px;color:var(--ink2);line-height:1.9}
+.d-info li{position:relative;padding-left:13px;margin-bottom:3px}
+.d-info li::before{content:'';position:absolute;left:0;top:.7em;width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
+.d-bar{
+  position:sticky;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.96);border-top:1px solid var(--line2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:6;
+}
+.d-bar .ico{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;color:var(--muted)}
+.d-bar .ico svg{width:17px;height:17px;stroke:var(--ink2);fill:none;stroke-width:1.4}
+.d-bar .btn{flex:1}
+
+/* ================= 购物车 / 结算 ================= */
+.cart-item{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--line2)}
+.cart-item .art{width:64px;height:64px;border-radius:9px;overflow:hidden;background:var(--paper2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cart-item .art svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.1}
+.sw{width:34px;height:19px;border-radius:100px;background:rgba(31,73,125,.14);position:relative;transition:background .25s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .25s}
+.sw.on{background:var(--blue)}
+.sw.on::after{transform:translateX(15px)}
+.mini-btn{height:24px;padding:0 10px;border:1px solid rgba(31,73,125,.22);border-radius:100px;font-size:10.5px;color:var(--blue);margin-left:auto;margin-right:10px}
+.mini-art{width:44px;height:44px;border-radius:8px;overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.mini-art svg{width:26px;height:26px;stroke:var(--blue);fill:none;stroke-width:1.2}
+.mini-art img{width:34px;height:34px;object-fit:contain}
+.cart-item .art img{width:100%;height:100%;object-fit:cover}
+.cart-item .inf{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.cart-item .inf b{font-size:13px;font-weight:500;line-height:1.4}
+.cart-item .inf .sp{font-size:10px;color:var(--muted);margin-top:2px}
+.cart-item .inf .ft{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.cart-item .price{font-size:14px}
+.sum-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:12.5px;color:var(--ink2)}
+.sum-row b{font-family:var(--serif);color:var(--deep);font-weight:600}
+.sum-total{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;padding:12px 0 4px;font-size:11.5px;color:var(--muted)}
+.sum-total b{font-family:var(--serif);font-size:22px;color:var(--blue)}
+.block{background:#fff;border:1px solid var(--line2);border-radius:10px;padding:13px 14px;margin-bottom:11px}
+.block h4{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:400;margin-bottom:8px}
+.addr{display:flex;align-items:center;gap:10px}
+.addr .ic{width:32px;height:32px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.addr .ic svg{width:15px;height:15px;stroke:var(--blue);fill:none;stroke-width:1.5}
+.addr .tx{flex:1;font-size:12.5px;line-height:1.6}
+.addr .tx b{display:block;font-weight:500}
+.addr .tx span{color:var(--muted);font-size:11px}
+.pay-opt{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.pay-opt:last-child{border-bottom:none}
+.pay-opt .rd{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);margin-left:auto;display:flex;align-items:center;justify-content:center}
+.pay-opt.on .rd{border-color:var(--blue)}
+.pay-opt.on .rd::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.pay-opt .lg{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.pay-foot{position:sticky;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid var(--line2);display:flex;align-items:center;gap:10px;z-index:6}
+.pay-foot .t{flex:1;font-size:11px;color:var(--muted)}
+.pay-foot .t b{display:block;font-family:var(--serif);font-size:19px;color:var(--blue)}
+
+/* ================= 结果页 ================= */
+.done-wrap{padding:52px 24px 30px;text-align:center}
+.done-badge{width:64px;height:64px;border-radius:50%;background:rgba(31,73,125,.07);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:pop .5s var(--ease) both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.done-badge svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.done-wrap h3{font-family:var(--serif);font-size:19px;letter-spacing:.08em;color:var(--deep)}
+.done-wrap p{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.8}
+.ticket{
+  margin:22px auto 0;max-width:290px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  padding:16px;text-align:left;position:relative;overflow:hidden;
+}
+.ticket::before,.ticket::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:var(--paper);top:50%;transform:translateY(-50%)}
+.ticket::before{left:-8px}.ticket::after{right:-8px}
+.ticket .r{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);padding:4px 0}
+.ticket .r b{color:var(--deep);font-weight:500}
+.ticket .code{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between}
+.qr{width:56px;height:56px;background:
+  linear-gradient(90deg,var(--deep) 25%,transparent 25% 50%,var(--deep) 50% 62%,transparent 62%),
+  linear-gradient(180deg,var(--deep) 18%,transparent 18% 30%,var(--deep) 30% 46%,transparent 46% 66%,var(--deep) 66% 78%,transparent 78%);
+  background-size:8px 8px;opacity:.86}
+
+/* ================= 共创 ================= */
+.seg{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--line2)}
+.seg button{position:relative;padding:11px 0;font-size:13px;color:var(--muted);letter-spacing:.04em}
+.seg button.on{color:var(--deep);font-weight:500}
+.seg button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold);border-radius:2px}
+.co-steps{display:flex;align-items:center;gap:6px;padding:14px 16px 4px}
+.co-steps .st{flex:1;text-align:center;font-size:10px;color:var(--muted);letter-spacing:.02em}
+.co-steps .st i{display:block;width:20px;height:20px;border-radius:50%;background:rgba(31,73,125,.08);color:var(--blue);font-style:normal;font-size:10px;line-height:20px;margin:0 auto 4px}
+.co-steps .line{width:16px;height:1px;background:var(--line);flex:0 0 auto;margin-bottom:16px}
+.work-card{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--line2)}
+.work-card .art{width:74px;height:74px;border-radius:9px;overflow:hidden;flex:0 0 auto;position:relative}
+.work-card .art .ph{height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;color:#fff;background:linear-gradient(140deg,#1F497D,#4E7DAE)}
+.work-card .art img{width:100%;height:100%;object-fit:cover}
+.work-card .inf{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.work-card .inf b{font-size:13px;font-weight:500;line-height:1.4}
+.work-card .inf .au{font-size:10.5px;color:var(--muted);margin-top:2px}
+.work-card .inf .ft{display:flex;align-items:center;gap:8px;margin-top:6px}
+.work-card .inf .ft .tag{height:16px;font-size:9px}
+.like{display:flex;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);transition:color .2s}
+.like svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;transition:all .25s var(--ease)}
+.like.on{color:var(--gold)}
+.like.on svg{fill:var(--gold);stroke:var(--gold);animation:heart .4s var(--ease)}
+@keyframes heart{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+.fab{
+  position:absolute;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:8;
+  height:44px;padding:0 18px;border-radius:100px;background:var(--blue);color:#fff;
+  display:flex;align-items:center;gap:5px;font-size:12.5px;letter-spacing:.06em;
+  box-shadow:0 16px 30px -14px rgba(31,73,125,.9);transition:transform .2s;
+}
+.fab:active{transform:scale(.96)}
+.fab svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2}
+
+/* ================= 表单 ================= */
+.form-item{padding:12px 0;border-bottom:1px solid var(--line2)}
+.form-item:last-child{border-bottom:none}
+.form-item label{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
+.form-item input[type=text],.form-item textarea,.form-item select{
+  width:100%;border:none;background:transparent;font-size:13.5px;padding:2px 0;outline:none;color:var(--ink);
+}
+.form-item textarea{resize:none;height:62px;line-height:1.7}
+.form-item input::placeholder,.form-item textarea::placeholder{color:#B3B8BE}
+.upload{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  height:84px;border:1px dashed rgba(31,73,125,.28);border-radius:9px;color:var(--muted);font-size:11px;
+  background:rgba(232,240,248,.35);position:relative;overflow:hidden;
+}
+.upload svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.3}
+.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.upload.has{border-style:solid;border-color:transparent}
+.upload input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.steps-v{position:relative;padding-left:22px}
+.steps-v::before{content:'';position:absolute;left:6px;top:6px;bottom:8px;width:1px;background:var(--line)}
+.steps-v .st{position:relative;padding-bottom:14px}
+.steps-v .st::before{content:'';position:absolute;left:-19px;top:4px;width:9px;height:9px;border-radius:50%;background:#fff;border:1px solid var(--line)}
+.steps-v .st.on::before{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,73,125,.1)}
+.steps-v .st b{display:block;font-size:12.5px;font-weight:500}
+.steps-v .st span{font-size:10.5px;color:var(--muted)}
+
+/* ================= 活动 ================= */
+.ev-card{display:flex;gap:12px;padding:14px;border-radius:11px;background:#fff;border:1px solid var(--line2);margin-bottom:11px}
+.ev-date{width:48px;flex:0 0 auto;text-align:center;border-right:1px solid var(--line2);padding-right:10px}
+.ev-date b{display:block;font-family:var(--serif);font-size:22px;color:var(--blue);line-height:1.1}
+.ev-date span{font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.ev-body{flex:1;min-width:0}
+.ev-body h4{font-size:13.5px;font-weight:500;line-height:1.45;color:var(--ink)}
+.ev-body .info{font-size:10.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ev-body .cap{margin-top:8px;display:flex;align-items:center;gap:8px}
+.ev-body .cap .bar{flex:1;height:3px;border-radius:3px;background:rgba(31,73,125,.08);overflow:hidden}
+.ev-body .cap .bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.ev-body .cap span{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.ev-body .go{margin-top:9px;display:flex;justify-content:flex-end}
+.ev-body .go button{height:28px;padding:0 13px;border-radius:100px;font-size:11px;border:1px solid var(--blue);color:var(--blue)}
+.ev-body .go button.done{background:rgba(31,73,125,.07);border-color:transparent}
+.ev-body .go button.full{border-color:var(--line);color:var(--muted);pointer-events:none}
+
+/* ================= 我的 ================= */
+.me-head{padding:20px 16px 16px;position:relative;overflow:hidden;background:linear-gradient(135deg,#122A4A,#1F497D 70%,#2A5C96);color:#fff}
+.me-head::after{content:'';position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.me-row{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.me-av{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px;flex:0 0 auto}
+.me-row .nm{flex:1}
+.me-row .nm b{font-family:var(--serif);font-size:17px;letter-spacing:.06em;display:block}
+.me-row .nm span{font-size:10.5px;color:rgba(255,255,255,.6);letter-spacing:.04em}
+.me-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;position:relative;z-index:2}
+.me-stats div{text-align:center}
+.me-stats b{display:block;font-family:var(--serif);font-size:19px;line-height:1.2}
+.me-stats span{font-size:9.5px;color:rgba(255,255,255,.55)}
+.me-list{background:#fff;border-radius:10px;border:1px solid var(--line2);overflow:hidden}
+.me-item{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line2);font-size:13px}
+.me-item:last-child{border-bottom:none}
+.me-item .ic{width:28px;height:28px;border-radius:8px;background:var(--soft2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.me-item .ic svg{width:15px;height:15px;stroke:var(--blue);fill:none;stroke-width:1.4}
+.me-item .tx{flex:1}
+.me-item .tx span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.me-item .ar{color:var(--muted);font-size:12px}
+.me-item .badge{font-size:10px;color:var(--gold);border:1px solid rgba(196,160,94,.4);padding:1px 6px;border-radius:100px}
+
+/* ================= 弹层 ================= */
+.mask{position:fixed;inset:0;background:rgba(14,33,56,.42);opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:50%;bottom:0;width:100%;max-width:430px;transform:translate(-50%,102%);
+  background:var(--paper);border-radius:16px 16px 0 0;z-index:91;transition:transform .34s var(--ease);
+  padding:0 16px calc(16px + env(safe-area-inset-bottom));max-height:82dvh;overflow-y:auto;
+}
+.sheet.on{transform:translate(-50%,0)}
+.sheet-h{display:flex;align-items:center;gap:10px;padding:14px 0 12px;position:sticky;top:0;background:var(--paper);z-index:2}
+.sheet-h .grab{width:34px;height:4px;border-radius:3px;background:var(--line);position:absolute;left:50%;top:7px;transform:translateX(-50%)}
+.sheet-h h3{font-family:var(--serif);font-size:15px;letter-spacing:.06em;color:var(--deep);flex:1}
+.sheet-h button{font-size:12px;color:var(--muted)}
+.sheet-goods{display:flex;gap:11px;margin-bottom:14px}
+.sheet-goods .art{width:70px;height:70px;border-radius:9px;overflow:hidden;background:var(--paper2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sheet-goods .art svg{width:32px;height:32px;stroke:var(--blue);fill:none;stroke-width:1.1}
+.sheet-goods .art img{width:100%;height:100%;object-fit:cover}
+.sheet-goods .inf .price{font-size:19px;display:block}
+.sheet-goods .inf span{font-size:10.5px;color:var(--muted);display:block;margin-top:3px}
+.toast{
+  position:fixed;left:50%;bottom:126px;transform:translate(-50%,10px);z-index:120;
+  max-width:84%;padding:9px 16px;border-radius:100px;background:rgba(14,33,56,.93);color:#fff;
+  font-size:12px;letter-spacing:.03em;opacity:0;pointer-events:none;transition:all .3s var(--ease);text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+
+/* ================= 附加组件 ================= */
+.floats{position:absolute;inset:0;pointer-events:none;z-index:8}
+.floats>*{pointer-events:auto}
+.g-art.contain img{object-fit:contain;padding:10px}
+.d-hero{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.d-hero svg{width:124px;height:124px;stroke:var(--blue);fill:none;stroke-width:.95;opacity:.9}
+.d-hero img{width:172px;height:172px;object-fit:contain}
+.opt{
+  display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid rgba(31,73,125,.13);
+  border-radius:10px;background:#fff;font-size:13.5px;text-align:left;width:100%;transition:all .22s var(--ease);
+}
+.opt .k{
+  width:22px;height:22px;border-radius:50%;background:rgba(31,73,125,.06);color:var(--blue);
+  font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.opt:active{transform:scale(.99)}
+.opt.right{border-color:var(--blue);background:var(--soft2)}
+.opt.right .k{background:var(--blue);color:#fff}
+.opt.wrong{border-color:rgba(31,73,125,.1);background:#FCFBF8;opacity:.5}
+.opt.wrong .k{background:rgba(31,73,125,.14);color:rgba(31,73,125,.6)}
+.opt.dim{opacity:.45}
+.fb{margin-top:12px;padding:12px 14px;border-radius:9px;font-size:12px;line-height:1.8;display:none}
+.fb.on{display:block;animation:fadeUp .3s var(--ease) both}
+.fb.ok{background:rgba(31,73,125,.06);color:var(--blue)}
+.fb.no{background:rgba(196,160,94,.1);color:#8C6D32}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.medal{
+  width:96px;height:96px;margin:0 auto 18px;border-radius:50%;position:relative;
+  background:conic-gradient(from 210deg,#E4D5B6,#C4A05E,#F0E3C6,#C4A05E,#E4D5B6);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -22px rgba(196,160,94,.9);
+}
+.medal::after{content:'';position:absolute;inset:7px;border-radius:50%;background:linear-gradient(140deg,#1F497D,#122A4A)}
+.ic-s{width:14px;height:14px;display:inline-flex;flex:0 0 auto}
+.ic-s svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.medal svg{position:relative;z-index:2;width:38px;height:38px;stroke:#F0E3C6;fill:none;stroke-width:1.3}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chk-line{display:flex;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid var(--line2)}
+.chk-line:last-child{border-bottom:none}
+.chk-line .ico{width:34px;height:34px;border-radius:9px;background:var(--soft2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.chk-line .ico svg{width:17px;height:17px;stroke:var(--blue);fill:none;stroke-width:1.4}
+.chk-line .tx{flex:1;font-size:12.5px;line-height:1.5}
+.chk-line .tx span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.chk-line .st{font-size:10.5px;color:var(--muted)}
+.chk-line .st.on{color:var(--blue)}
+.chk-line .st.gold{color:#8C6D32}
+.order-card{background:#fff;border:1px solid var(--line2);border-radius:10px;padding:13px 14px;margin-bottom:11px}
+.order-top{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);padding-bottom:9px;border-bottom:1px solid var(--line2)}
+.order-top b{font-weight:500;color:var(--blue)}
+.order-goods{display:flex;gap:9px;padding:10px 0}
+.order-goods .art{width:52px;height:52px;border-radius:8px;overflow:hidden;background:var(--paper2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.order-goods .art svg{width:26px;height:26px;stroke:var(--blue);fill:none;stroke-width:1.1}
+.order-goods .art img{width:100%;height:100%;object-fit:cover}
+.order-goods .tx{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
+.order-goods .tx span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.order-foot{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid var(--line2);font-size:11px;color:var(--muted)}
+.order-foot b{font-family:var(--serif);font-size:15px;color:var(--deep)}
+.stat-3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.stat-3 div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:9px 6px;text-align:center}
+.stat-3 b{display:block;font-family:var(--serif);font-size:16px}
+.stat-3 span{font-size:9.5px;color:rgba(255,255,255,.55)}
+.sel{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:13px;color:var(--ink);appearance:none}
+.sel-wrap{position:relative}
+.sel-wrap::after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%) rotate(90deg);color:var(--muted);font-size:13px;pointer-events:none}
+.quote{display:flex;align-items:baseline;justify-content:space-between;padding:14px;border-radius:10px;background:linear-gradient(120deg,#122A4A,#1F497D);color:#fff;margin-top:12px}
+.quote span{font-size:11px;color:rgba(255,255,255,.6)}
+.quote b{font-family:var(--serif);font-size:24px;letter-spacing:.02em}
+.note-box{font-size:10.5px;color:var(--muted);line-height:1.8;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr" id="hdr"></header>
+  <main id="views"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div id="floats"></div>
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+var IMG={
+  hero:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B8rkbgnh0oVFtdx1hSYc0vCKnhf',
+  ip:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pl3Jb9vqWobq2nxirYrc6Dv1npc',
+  logo:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MvUXb29Iao5sc7xxwJpci64znSc',
+  mascot:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LBRDbU5xroezSPxrY8hcZKKjnWc',
+  stone:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ih3PbTgosoNKtixKQWzceL4CnHm'
+};
+
+/* ---------------- 图标 ---------------- */
+var I={
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>',
+  cart:'<svg viewBox="0 0 24 24"><path d="M4 6h2l2.2 9.4h9.5L20 8H7"/><circle cx="9.6" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5.4l11 6.6-11 6.6z" fill="currentColor" stroke="none"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M8.4 5.4h2.6v13.2H8.4zM13 5.4h2.6v13.2H13z" fill="currentColor" stroke="none"/></svg>',
+  puzzle:'<svg viewBox="0 0 24 24"><path d="M9.5 4.2a2.3 2.3 0 0 1 4.6 0V6h2.4a1 1 0 0 1 1 1v2.4h1.4a2.3 2.3 0 0 1 0 4.6h-1.4V17a1 1 0 0 1-1 1h-2.4v1.4a2.3 2.3 0 0 1-4.6 0V18H7a1 1 0 0 1-1-1v-3.4"/></svg>',
+  loc:'<svg viewBox="0 0 24 24"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20.2s-7.6-4.7-7.6-9.7A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.6 2.9c0 5-7.6 9.7-7.6 9.7z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24"><path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M13 8v10" stroke-dasharray="2 2"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M4 8.5h16v10H4z"/><path d="M3 5.5h18v3H3z"/><path d="M12 5.5v13"/></svg>',
+  coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.6 10h4.8M9.6 14h4.8"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 5.5h6.4A2.6 2.6 0 0 1 13 8.1v11.4a3 3 0 0 0-3-3H4z"/><path d="M20 5.5h-4.6A2.6 2.6 0 0 0 12.8 8.1v11.4a3 3 0 0 1 3-3H20z"/></svg>',
+  grid:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>',
+  spark:'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.4 6.1 6.1 2.4-6.1 2.4L12 20.2l-2.4-6.1L3.5 11.7l6.1-2.4z"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="14" rx="2"/><path d="M3.6 9.8h16.8M8 3.4v3.4M16 3.4v3.4"/></svg>',
+  upload:'<svg viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M5 16v2.5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18.5V16"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+  pen:'<svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13.5 6.5l4 4"/></svg>'
+};
+var ICONS={
+  bookmark:'<svg viewBox="0 0 24 24"><path d="M6.5 3.6h11v17l-5.5-4-5.5 4z"/><path d="M9.5 8.5h5"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 5.5h6.4A2.6 2.6 0 0 1 13 8.1v11.4a3 3 0 0 0-3-3H4z"/><path d="M20 5.5h-4.6A2.6 2.6 0 0 0 12.8 8.1v11.4a3 3 0 0 1 3-3H20z"/><path d="M6.5 9h3M6.5 12h3"/></svg>',
+  badge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="9.6" r="5"/><path d="M9 13.8L8.2 20l3.8-2.1L15.8 20 15 13.8"/><path d="M12 7.4l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2L9.1 9.6l2-.3z"/></svg>',
+  bag:'<svg viewBox="0 0 24 24"><path d="M5 8.4h14l-1.2 11.2H6.2z"/><path d="M9 8.4V6.6a3 3 0 0 1 6 0v1.8"/><path d="M9.5 12.5h5"/></svg>',
+  sticker:'<svg viewBox="0 0 24 24"><path d="M19.4 12.6A6.8 6.8 0 0 1 12.6 19.4H6.6a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1h6A6.8 6.8 0 0 1 19.4 12.6z"/><path d="M12.6 19.4v-6.8h6.8"/></svg>',
+  shirt:'<svg viewBox="0 0 24 24"><path d="M9 4L4.8 6.3l1.8 3.5 2-1.1V20h6.8V8.7l2 1.1 1.8-3.5L15 4a3 3 0 0 1-6 0z"/></svg>',
+  card:'<svg viewBox="0 0 24 24"><rect x="3.4" y="6" width="17.2" height="12" rx="1.6"/><path d="M13.5 6v12"/><path d="M6.4 10h4.4M6.4 13.4h3"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M4 8.5h16v10H4z"/><path d="M3 5.5h18v3H3z"/><path d="M12 5.5v13"/><path d="M9 11.5h6"/></svg>',
+  pen:'<svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13.5 6.5l4 4"/></svg>'
+};
+function artHTML(g,cls){
+  if(g.art.indexOf('img:')===0){
+    var k=g.art.slice(4);
+    return '<img src="'+IMG[k]+'" alt="">';
+  }
+  return ICONS[g.art.slice(5)]||ICONS.box;
+}
+function isContain(g){return g.art==='img:mascot'||g.art==='img:logo';}
+
+/* ---------------- 内容数据 ---------------- */
+var STORIES=[
+  {id:'s1',no:'01',title:'钟楼下的清晨',tag:'校园地标',cover:IMG.hero,dur:'02:18',durSec:138,narrator:'校史馆 · 学生讲解员',
+   text:[
+     '六点四十分，钟楼的影子还压在台阶上。第一批赶到教学楼的人从影子里穿过去，脚步声被清晨的空旷放大了一点点。',
+     '这座钟在校园里做了很多年同一件事：准点说话。它不催人，也不等人，只是把时间按时交到每个人手上。',
+     '后来我们把这段声音录了下来——不是为了记住几点上课，而是想记住那些在钟声里跑过的清晨。'
+   ]},
+  {id:'s2',no:'02',title:'一块石头上的四个字',tag:'校训故事',cover:IMG.stone,dur:'03:05',durSec:185,narrator:'校史馆 · 学生讲解员',
+   text:[
+     '校训石就在主路的转角，很多人每天经过，却很少有人停下来把上面的字读完。',
+     '石头不会解释自己。它只是把一句话刻得很深，然后交给一届又一届的人去理解。',
+     '有人在这里拍过毕业照，有人在这里等过人，也有人只是雨天在这里躲过一次雨。四个字因此慢慢有了不同的重量。'
+   ]},
+  {id:'s3',no:'03',title:'广场上的社团季',tag:'社团记忆',cover:IMG.hero,dur:'01:52',durSec:112,narrator:'红帆文学社 · 社员',
+   text:[
+     '每年秋天，广场会热闹上半个月。展板、音乐、临时摆开的桌子，把平时安静的午后填满。',
+     '社团是校园里最容易被忽略、却最像“文脉”的部分：它不写在文件里，只写在一届届人的习惯里。',
+     '这一期我们请社团的同学讲讲，他们为什么要为一群陌生人的下午忙上一个月。'
+   ]}
+];
+var LANDS=[
+  {id:'l1',name:'校训石',desc:'文脉起点 · 石刻',img:IMG.stone},
+  {id:'l2',name:'图书馆钟楼',desc:'校园地标 · 钟声',ph:'楼'},
+  {id:'l3',name:'红帆广场',desc:'社团活动 · 集会',ph:'帆'},
+  {id:'l4',name:'校友记忆墙',desc:'毕业留言 · 影像',ph:'墙'}
+];
+var PUZZLES=[
+  {id:'p1',no:1,clue:'它每天准时开口，却从不用嗓子。',opts:['图书馆钟楼','校训石','红帆广场','校友记忆墙'],ans:0,why:'钟楼只负责报时，声音却陪了很多届人的早课。'},
+  {id:'p2',no:2,clue:'它站着一动不动，却把一句话说了很多年。',opts:['校史馆','校训石','食堂','操场'],ans:1,why:'校训石把四个字刻在原地，等人自己走过去读。'},
+  {id:'p3',no:3,clue:'它收着很多人的名字，却从不点名。',opts:['图书馆','校友记忆墙','宿舍楼','篮球场'],ans:1,why:'记忆墙收的是留言与影像，不是名单。'}
+];
+var GOODS=[
+  {id:'g1',name:'校训书签 · 四枚装',cat:'徽章',price:19.9,sub:'黄铜蚀刻 · 校训纹样',art:'icon:bookmark',tint:'#EAF1F9',sold:326,specs:['四枚装','四枚装 + 礼盒'],desc:['黄铜薄片蚀刻，四枚一套，附棉麻收纳袋','书签尾部做了校训石的边角纹样','适合作为新生礼与活动伴手礼']},
+  {id:'g2',name:'文脉手账本',cat:'文具',price:29.9,sub:'A5 · 校园蓝布面',art:'icon:book',tint:'#F2ECE1',sold:214,specs:['A5 空白','A5 方格'],desc:['布面精装，锁线可平摊','内页夹入四张校园地标插页','扉页留有“写下你的校园记忆”横线']},
+  {id:'g3',name:'校园徽章套装',cat:'徽章',price:39.9,sub:'四枚装 · 珐琅工艺',art:'img:logo',tint:'#EDF4FB',sold:158,specs:['四枚装','八枚装'],desc:['四枚徽章分别对应校徽、钟楼、校训石与 IP 形象','背面为安全别针，可别在帆布袋与外套上','随盒附赠一张文脉卡']},
+  {id:'g4',name:'米白帆布袋',cat:'服饰',price:59,sub:'12oz 加厚 · 双面印花',art:'img:mascot',tint:'#F5F1E8',sold:402,specs:['米白','藏蓝'],desc:['12oz 加厚帆布，可装 A4 与笔记本电脑','正面为 IP 形象，背面为文脉三明字样','内侧加了一个小口袋放卡与钥匙']},
+  {id:'g5',name:'校史贴纸包',cat:'文具',price:9.9,sub:'20 张 · 防水哑光',art:'icon:sticker',tint:'#F8F0E6',sold:688,specs:['20 张','40 张'],desc:['20 张不重复图案，含地标、纹样与手写标语','哑光防水，可贴水杯与电脑','单价最低，是拉新的第一件商品']},
+  {id:'g6',name:'定制纪念 T 恤',cat:'定制',price:89,sub:'纯棉 · 可上传设计',art:'icon:shirt',tint:'#E9EFF6',sold:96,specs:['S','M','L','XL'],desc:['260g 纯棉，圆领短袖','支持上传稿件与图片，平台代打样','定制款单独报价，量产需 10 件起']},
+  {id:'g7',name:'钟楼黄昏 · 明信片',cat:'文具',price:12.9,sub:'一套 6 张 · 水彩校园',art:'img:hero',tint:'#F1F5FA',sold:512,specs:['一套 6 张','一套 12 张'],desc:['取材自校园水彩插画，一套六张','背面留有手写区与邮资位','共创作品《钟楼黄昏》的量产版本']},
+  {id:'g8',name:'冬至限定徽章',cat:'徽章',price:25.9,sub:'节气限定 · 单枚',art:'img:mascot',tint:'#F3EDE3',sold:240,specs:['单枚'],desc:['节气系列第一枚，冬至主题','仅在冬至前后两周售卖','同系列后续将推出春分、端午两枚'],limited:'节气限定'},
+  {id:'g9',name:'毕业季纪念礼盒',cat:'限定',price:128,sub:'书签 + 徽章 + 明信片',art:'img:hero',tint:'#EFEAE0',sold:88,specs:['标准礼盒'],desc:['含校训书签、纪念徽章与明信片一套','礼盒封面可烫印姓名与毕业年份','毕业季限时供应，需提前预订'],limited:'毕业季限定'}
+];
+var WORKS=[
+  {id:'w1',title:'钟楼黄昏 · 明信片',author:'茅钰洁',state:'已量产',likes:128,goods:'g7',note:'用水彩画了钟楼在黄昏时的样子，做成一整套明信片。'},
+  {id:'w2',title:'校训石纹样 · 帆布袋',author:'殷乙菲',state:'评选中',likes:86,goods:'',note:'把校训石的边角纹样提取出来，做成一整面印花，克制一点更好看。'},
+  {id:'w3',title:'节气徽章 · 冬至',author:'陈轩',state:'征集中',likes:41,goods:'g8',note:'想做二十四节气系列，第一枚选冬至，配色用了暖白和赭石。'},
+  {id:'w4',title:'记忆墙拼图 · 钥匙扣',author:'张恩硕',state:'征集中',likes:23,goods:'',note:'把校友记忆墙的留言做成拼图形状，拼起来是一句话。'}
+];
+var EVENTS=[
+  {id:'e1',day:'18',mon:'12月',week:'周五',title:'校史夜谈 · 第 3 期',time:'19:00 — 20:30',place:'图书馆报告厅',type:'文化',quota:120,joined:82,tag:'讲座',
+   desc:['每期请一位老师与两位同学，各讲一个和校园有关的片段。','本期主题：那些没写进校史的日常。','现场设提问环节，参与可获 10 积分。']},
+  {id:'e2',day:'21',mon:'12月',week:'周一',title:'节气手作 · 冬至徽章',time:'14:00 — 16:30',place:'文创工坊（学生活动中心 2F）',type:'文化',quota:60,joined:42,tag:'手作',
+   desc:['从纹样打稿到压制成型，两小时做一枚自己的冬至徽章。','材料由平台提供，成品可带走。','名额有限，报名后如需取消请提前一天。']},
+  {id:'e3',day:'28',mon:'12月',week:'周一',title:'研学参访 · 校园文脉行走',time:'09:30 — 11:30',place:'校门集合',type:'研学',quota:40,joined:24,tag:'研学',
+   desc:['沿校训石、钟楼、红帆广场、记忆墙走一条线，全程由学生讲解员带队。','面向校外访客与校友开放，也欢迎在校同学参加。','建议穿舒适的鞋，全程约 2 公里。']},
+  {id:'e4',day:'30',mon:'12月',week:'周三',title:'社团联展 · 红帆广场',time:'全天',place:'红帆广场',type:'社团',quota:200,joined:130,tag:'社团',
+   desc:['二十余个社团集中摆摊，现场有展演与互动。','平台设共创摊位，可现场投稿。','雨天顺延，具体以活动中心通知为准。']}
+];
+var CUSTOM_CATS=[
+  {k:'贴纸',price:6,min:20},
+  {k:'徽章',price:9,min:10},
+  {k:'帆布袋',price:32,min:10},
+  {k:'T 恤',price:48,min:10},
+  {k:'明信片',price:3.5,min:20}
+];
+
+/* ---------------- 状态 ---------------- */
+var KEY='wenmai_app_v1';
+function defaults(){
+  return {points:120,checkins:[],solved:[],cart:{},orders:[],likes:{},bookings:[],listened:[],
+    myworks:[{title:'校训石纹样 · 帆布包',cat:'服饰',note:'把校训石的边角纹样拆成平铺图案，做了米白与藏蓝两版。',stage:2,time:'11月2日',income:186}],
+    addr:{name:'陈同学',phone:'138 0000 6688',text:'三明学院 学生公寓 6 栋 412'}};
+}
+var S=defaults();
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o){if(k in S)S[k]=o[k];}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+var ui={shopCat:'全部',shopSort:'推荐',coTab:'plaza',evCat:'全部',goodsSpec:0,goodsQty:1,pay:'微信支付',answer:null,order:null,thread:null,q:'',usePoints:false};
+var player={id:null,t:0,playing:false,timer:null};
+var stack=[{name:'home',params:{}}];
+var cur={name:'home',params:{}};
+
+/* ---------------- 工具 ---------------- */
+function fmt(s){s=Math.max(0,Math.round(s));return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(n){return (Math.round(n*100)/100).toFixed(n%1===0?0:1).replace(/\.0$/,'');}
+function cartItems(){var a=[];for(var id in S.cart){var g=byId(GOODS,id);if(g)a.push({g:g,qty:S.cart[id].qty,spec:S.cart[id].spec});}return a;}
+function cartCount(){var n=0;for(var id in S.cart)n+=S.cart[id].qty;return n;}
+function cartTotal(){var t=0;for(var id in S.cart){var g=byId(GOODS,id);if(g)t+=g.price*S.cart[id].qty;}return t;}
+function byId(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null;}
+function orderNo(){return 'WM'+Date.now().toString().slice(-8);}
+function today(){var d=new Date();return (d.getMonth()+1)+'月'+d.getDate()+'日 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+
+/* ---------------- 路由 ---------------- */
+var hdr=document.getElementById('hdr'),views=document.getElementById('views'),
+    tabbar=document.getElementById('tabbar'),floats=document.getElementById('floats'),
+    mask=document.getElementById('mask'),sheet=document.getElementById('sheet'),toastEl=document.getElementById('toast');
+var TABS=[
+  {k:'home',t:'文脉',i:'<svg viewBox="0 0 24 24"><path d="M4 5.5h6.4A2.6 2.6 0 0 1 13 8.1v11.4a3 3 0 0 0-3-3H4z"/><path d="M20 5.5h-4.6A2.6 2.6 0 0 0 12.8 8.1v11.4a3 3 0 0 1 3-3H20z"/></svg>'},
+  {k:'shop',t:'商城',i:'<svg viewBox="0 0 24 24"><path d="M5 8.4h14l-1.2 11.2H6.2z"/><path d="M9 8.4V6.6a3 3 0 0 1 6 0v1.8"/></svg>'},
+  {k:'co',t:'共创',i:'<svg viewBox="0 0 24 24"><path d="M12 3.4l2.3 5.9 5.9 2.3-5.9 2.3L12 19.8l-2.3-5.9L3.8 11.6l5.9-2.3z"/></svg>'},
+  {k:'event',t:'活动',i:'<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="14" rx="2"/><path d="M3.6 9.8h16.8M8 3.4v3.4M16 3.4v3.4"/></svg>'},
+  {k:'me',t:'我的',i:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>'}
+];
+var TABVIEWS={home:1,shop:1,co:1,event:1,me:1};
+var VIEWS={
+  home:{tab:'home',title:'文脉三明',render:vHome},
+  story:{tab:'home',title:'校史故事',render:vStory},
+  puzzle:{tab:'home',title:'文脉解谜',render:vPuzzle},
+  shop:{tab:'shop',title:'文创商城',render:vShop},
+  goods:{tab:'shop',title:'商品详情',render:vGoods},
+  cart:{tab:'shop',title:'购物车',render:vCart},
+  checkout:{tab:'shop',title:'确认订单',render:vCheckout},
+  done:{tab:'shop',title:'',render:vDone},
+  orders:{tab:'me',title:'我的订单',render:vOrders},
+  co:{tab:'co',title:'共创广场',render:vCo},
+  work:{tab:'co',title:'作品详情',render:vWork},
+  publish:{tab:'co',title:'我要投稿',render:vPublish},
+  myworks:{tab:'co',title:'我的投稿',render:vMyWorks},
+  event:{tab:'event',title:'活动中心',render:vEvent},
+  evdetail:{tab:'event',title:'活动详情',render:vEvDetail},
+  me:{tab:'me',title:'我的',render:vMe},
+  earnings:{tab:'me',title:'我的收益',render:vEarnings},
+  custom:{tab:'shop',title:'个人定制',render:vCustom},
+  about:{tab:'me',title:'关于这个原型',render:vAbout}
+};
+function go(name,params,push){
+  params=params||{};
+  if(push!==false)stack.push({name:name,params:params});
+  cur={name:name,params:params};
+  draw(true);
+}
+function back(){
+  if(stack.length>1){stack.pop();cur=stack[stack.length-1];draw(true);}
+}
+function goTab(k){
+  stack=[{name:k,params:{}}];cur=stack[0];ui.answer=null;draw(true);
+}
+function redraw(){draw(false);}
+function draw(animate){
+  var v=VIEWS[cur.name]||VIEWS.home;
+  views.innerHTML=v.render(cur.params);
+  hdr.innerHTML=headerHTML(v);
+  tabbar.innerHTML=tabbarHTML(v.tab);
+  floats.innerHTML=v.floats?v.floats():"";
+  views.scrollTop=0;
+  if(animate){views.classList.remove('slide');void views.offsetWidth;views.classList.add('slide');}
+  if(cur.name==='story')updatePlayer();
+}
+function headerHTML(v){
+  var isTab=!!TABVIEWS[cur.name];
+  var left=isTab?'<span style="width:38px"></span>':'<button class="back" data-act="back" aria-label="返回">'+I.back+'</button>';
+  var right='';
+  if(cur.name==='home')right='<button class="act" data-act="goTab:me" aria-label="我的">'+I.user+'</button>';
+  if(cur.name==='shop'||cur.name==='goods'){
+    var c=cartCount();
+    right='<button class="act" data-act="nav:cart" aria-label="购物车" style="position:relative">'+I.cart+
+      (c?'<em style="position:absolute;top:3px;right:2px;min-width:15px;height:15px;border-radius:8px;background:var(--gold);color:#fff;font-style:normal;font-size:9px;line-height:15px;text-align:center;padding:0 3px">'+c+'</em>':'')+'</button>';
+  }
+  if(cur.name==='cart')right='<button class="act" data-act="nav:shop" aria-label="去逛逛">'+I.grid+'</button>';
+  return left+'<div class="ttl">'+(v.title||'')+'</div>'+right;
+}
+function tabbarHTML(active){
+  return TABS.map(function(t){
+    var badge='';
+    if(t.k==='shop'&&cartCount())badge='<span class="dot">'+cartCount()+'</span>';
+    return '<button data-act="tab:'+t.k+'" class="'+(active===t.k?'on':'')+'">'+t.i+'<span>'+t.t+'</span>'+badge+'</button>';
+  }).join('');
+}
+function toast(msg){
+  toastEl.textContent=msg;toastEl.classList.add('on');
+  clearTimeout(toastEl._t);toastEl._t=setTimeout(function(){toastEl.classList.remove('on');},1900);
+}
+function openSheet(html){
+  sheet.innerHTML=html;mask.classList.add('on');sheet.classList.add('on');
+}
+function closeSheet(){sheet.classList.remove('on');mask.classList.remove('on');}
+mask.addEventListener('click',closeSheet);
+
+/* ================= 首页 ================= */
+function storyCard(s){
+  var done=S.listened.indexOf(s.id)>=0;
+  return '<div class="story-card" data-act="nav:story:'+s.id+'">'+
+    '<img src="'+s.cover+'" alt="">'+
+    '<span class="veil"></span>'+
+    (done?'':'<span class="play-mini">'+I.play+'</span>')+
+    '<div class="info"><em>'+s.tag+' · 第 '+s.no+' 期</em><b>'+s.title+'</b>'+
+    '<div class="row"><span>'+s.dur+'</span><span>·</span><span>'+(done?'已听':'有声校史')+'</span></div></div></div>';
+}
+function landRow(l){
+  var done=S.checkins.indexOf(l.id)>=0;
+  var th=l.img?'<img src="'+l.img+'" alt="">':'<span class="ph">'+l.ph+'</span>';
+  return '<div class="land-row"><div class="thumb">'+th+'</div>'+
+    '<div class="meta"><b>'+l.name+'</b><span>'+l.desc+'</span></div>'+
+    '<button class="ci'+(done?' done':'')+'" data-act="checkin:'+l.id+'">'+(done?'✓ 已打卡':'打卡')+'</button></div>';
+}
+function evCard(e){
+  var booked=S.bookings.indexOf(e.id)>=0;
+  var pct=Math.min(100,Math.round(e.joined/e.quota*100));
+  return '<div class="ev-card" data-act="nav:evdetail:'+e.id+'">'+
+    '<div class="ev-date"><b>'+e.day+'</b><span>'+e.mon+'</span></div>'+
+    '<div class="ev-body"><h4>'+e.title+'</h4>'+
+      '<div class="info"><span class="tag blue">'+e.type+'</span><span>'+e.time+'</span><span>'+e.place+'</span></div>'+
+      '<div class="cap"><span class="bar"><i style="width:'+pct+'%"></i></span><span>已报 '+e.joined+'/'+e.quota+'</span></div>'+
+      '<div class="go"><button data-act="book:'+e.id+'" class="'+(booked?'done':'')+'">'+(booked?'已预约 · 查看凭证':'立即预约')+'</button></div>'+
+    '</div></div>';
+}
+function vHome(){
+  var done=S.checkins.length, pct=Math.round(done/LANDS.length*100);
+  var nextP=PUZZLES.filter(function(p){return S.solved.indexOf(p.id)<0;})[0];
+  var idx=nextP?nextP.no:PUZZLES.length;
+  return '<div class="home-top"><div class="hi">云叙文脉<span>三明学院 · 校园文脉文创</span></div>'+
+      '<div class="pts">积分 <b>'+S.points+'</b></div></div>'+
+    '<div class="hero-band">'+
+      '<span class="mask"></span>'+
+      '<img class="mascot" src="'+IMG.mascot+'" alt="文脉三明 IP 形象">'+
+      '<span class="join">IP · 校园守护者</span>'+
+      '<div class="txt"><em>今日文脉</em><p>让校史被听见<br>让地标被走到</p><span>已完成 '+done+'/'+LANDS.length+' 处打卡 · 积分可兑文创</span></div>'+
+    '</div>'+
+    '<section class="sec"><div class="pad sec-h"><h3>校史故事</h3><span class="more">共 '+STORIES.length+' 期</span></div>'+
+      '<div class="story-row">'+STORIES.map(storyCard).join('')+'</div></section>'+
+    '<section class="sec pad"><div class="sec-h"><h3>校园打卡</h3><span class="more">'+done+'/'+LANDS.length+' 处</span></div>'+
+      '<div class="prog"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="card" style="padding:0 14px">'+LANDS.map(landRow).join('')+'</div></section>'+
+    '<section class="sec pad"><div class="puzzle-card">'+
+      '<div class="ic">'+I.puzzle+'</div>'+
+      '<div class="tx"><b>文脉解谜 · 第 '+idx+' 关</b><span>已通关 '+S.solved.length+'/'+PUZZLES.length+' · 答对 +20 积分</span></div>'+
+      '<button class="go" data-act="nav:puzzle">'+(S.solved.length>=PUZZLES.length?'看结果':'进入')+'</button></div></section>'+
+    '<section class="sec pad"><div class="sec-h"><h3>近期活动</h3><span class="more" data-act="nav:event">全部 ›</span></div>'+
+      EVENTS.slice(0,2).map(evCard).join('')+'</section>'+
+    '<section class="sec pad"><div class="sec-h"><h3>去共创广场看看</h3><span class="more" data-act="nav:co">全部 ›</span></div>'+
+      '<div class="card" style="padding:13px 14px;display:flex;gap:11px" data-act="nav:co">'+
+        '<div style="width:62px;height:62px;border-radius:9px;overflow:hidden;flex:0 0 auto">'+
+          '<img src="'+IMG.hero+'" style="width:100%;height:100%;object-fit:cover" alt=""></div>'+
+        '<div style="flex:1;min-width:0"><b style="font-size:13px;font-weight:500">投稿你的设计，优秀作品量产</b>'+
+        '<p style="font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.6">稿件与图片可一次上传，评选通过后进入量产，创作者获得收益分成。</p></div>'+
+        '<span style="align-self:center;color:var(--muted)">›</span></div></section>'+
+    '<div style="height:22px"></div>';
+}
+
+/* ================= 校史故事 ================= */
+function vStory(p){
+  var s=byId(STORIES,p.id)||STORIES[0];
+  var isCur=player.id===s.id;
+  var t=isCur?player.t:0;
+  var pct=Math.min(100,t/s.durSec*100);
+  var playing=isCur&&player.playing;
+  var land=LANDS[Math.min(STORIES.indexOf(s),LANDS.length-1)];
+  return '<div style="position:relative;height:216px;overflow:hidden">'+
+    '<img src="'+s.cover+'" style="width:100%;height:100%;object-fit:cover" alt="">'+
+    '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,33,56,.08) 30%,rgba(14,33,56,.88))"></div>'+
+    '<div style="position:absolute;left:16px;right:16px;bottom:16px;color:#fff">'+
+      '<em style="font-style:normal;font-size:9.5px;letter-spacing:.2em;color:#E4D5B6">'+s.tag+' · 第 '+s.no+' 期</em>'+
+      '<h2 style="font-family:var(--serif);font-size:22px;letter-spacing:.06em;margin-top:7px;font-weight:600">'+s.title+'</h2>'+
+      '<p style="font-size:10.5px;color:rgba(255,255,255,.62);margin-top:6px">有声校史 · '+s.dur+' · '+s.narrator+'</p></div></div>'+
+  '<div class="pad" style="padding-top:16px">'+
+    '<div class="card" style="padding:14px 16px">'+
+      '<div class="prog" style="margin:0 0 10px"><i id="pbar" style="width:'+pct+'%"></i></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between">'+
+        '<span class="mono" id="ptime" style="font-size:10.5px;color:var(--muted)">'+fmt(t)+'</span>'+
+        '<div style="display:flex;align-items:center;gap:22px">'+
+          '<button data-act="seek:-15" style="font-size:10px;color:var(--muted)">−15s</button>'+
+          '<button id="playBtn" data-act="play:'+s.id+'" style="width:50px;height:50px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -12px rgba(31,73,125,.9)">'+
+            '<span style="display:flex;width:19px;height:19px">'+(playing?I.pause:I.play)+'</span></button>'+
+          '<button data-act="seek:15" style="font-size:10px;color:var(--muted)">+15s</button>'+
+        '</div>'+
+        '<span class="mono" style="font-size:10.5px;color:var(--muted)">'+fmt(s.durSec)+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="sec" style="margin-top:20px">'+
+      '<div class="sec-h"><h3>听这段故事</h3><span class="more">'+(S.listened.indexOf(s.id)>=0?'已听完':'演示音频')+'</span></div>'+
+      s.text.map(function(tx){return '<p style="font-size:13.5px;line-height:2;color:var(--ink2);margin-bottom:12px;text-indent:2em">'+tx+'</p>';}).join('')+
+    '</div>'+
+    '<div class="divider"></div>'+
+    '<div class="sec-h"><h3>顺路去打个卡</h3></div>'+
+    '<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:11px" data-act="goTab:home">'+
+      '<div style="width:42px;height:42px;border-radius:9px;overflow:hidden;background:var(--soft);flex:0 0 auto;display:flex;align-items:center;justify-content:center">'+
+        (land.img?'<img src="'+land.img+'" style="width:100%;height:100%;object-fit:cover" alt="">':'<span style="font-family:var(--serif);color:var(--blue)">'+land.ph+'</span>')+'</div>'+
+      '<div style="flex:1"><b style="font-size:12.5px;font-weight:500">'+land.name+'</b>'+
+      '<span style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px">'+land.desc+' · 打卡 +10 积分</span></div>'+
+      '<span style="font-size:11px;color:var(--blue)">去打卡 ›</span></div>'+
+    '<p class="note-box">故事文本为演示内容，正式版本将由校史馆与社团提供并经授权后上线。</p>'+
+    '<div style="height:20px"></div></div>';
+}
+
+/* ================= 解谜 ================= */
+function vPuzzle(){
+  var allDone=PUZZLES.every(function(p){return S.solved.indexOf(p.id)>=0;});
+  var ansP=ui.answer?byId(PUZZLES,ui.answer.id):null;
+  if(allDone&&!ansP){
+    return '<div class="pad" style="padding-top:34px;text-align:center">'+
+      '<div class="medal">'+I.spark+'</div>'+
+      '<h2 style="font-family:var(--serif);font-size:21px;letter-spacing:.1em;color:var(--deep)">三段线索，全部解开</h2>'+
+      '<p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.9">你已解锁「文脉同行者」勋章<br>积分 +'+PUZZLES.length*20+'，可在商城抵扣或兑换徽章</p>'+
+      '<div class="card" style="padding:16px;margin-top:22px;text-align:left">'+
+        PUZZLES.map(function(p){return '<div class="chk-line"><div class="ico">'+I.check+'</div>'+
+          '<div class="tx"><b style="font-weight:500">第 '+p.no+' 关 · 已解开</b><span>'+p.why+'</span></div></div>';}).join('')+
+      '</div>'+
+      '<div style="display:flex;gap:10px;margin-top:20px">'+
+        '<button class="btn btn-ghost" style="flex:1" data-act="goTab:home">回到文脉</button>'+
+        '<button class="btn btn-fill" style="flex:1" data-act="goTab:shop">去商城兑换</button></div></div>';
+  }
+  var p=ansP||PUZZLES.filter(function(x){return S.solved.indexOf(x.id)<0;})[0];
+  var ans=ansP?ui.answer:null;
+  return '<div class="pad" style="padding-top:18px">'+
+    '<div style="display:flex;align-items:center;gap:6px">'+
+      PUZZLES.map(function(x){
+        var on=S.solved.indexOf(x.id)>=0, now=x.id===p.id;
+        return '<span style="flex:1;height:3px;border-radius:3px;background:'+(on?'var(--blue)':now?'var(--gold)':'rgba(31,73,125,.1)')+'"></span>';
+      }).join('')+'</div>'+
+    '<div class="sec-h" style="margin-top:16px"><h3>第 '+p.no+' 关 / 共 '+PUZZLES.length+' 关</h3><span class="more">积分 '+S.points+'</span></div>'+
+    '<div class="card" style="padding:20px 18px;background:linear-gradient(135deg,#122A4A,#1F497D);border:none;color:#fff;position:relative;overflow:hidden">'+
+      '<span style="position:absolute;right:10px;top:-18px;font-family:var(--serif);font-size:92px;color:rgba(255,255,255,.06);line-height:1">?</span>'+
+      '<em style="font-style:normal;font-size:9.5px;letter-spacing:.24em;color:var(--gold)">线索</em>'+
+      '<p style="font-family:var(--serif);font-size:18px;line-height:1.85;margin-top:9px;letter-spacing:.04em">「'+p.clue+'」</p>'+
+      '<span style="display:block;font-size:10px;color:rgba(255,255,255,.45);margin-top:10px">选出你心里的那个地方</span></div>'+
+    '<div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">'+
+      p.opts.map(function(o,i){
+        var cls='opt';
+        if(ans){cls+= i===p.ans?' right':' wrong';}
+        return '<button class="'+cls+'" data-act="answer:'+p.id+':'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+o+'</span></button>';
+      }).join('')+'</div>'+
+    '<div class="fb'+(ans?(ans.ok?' on ok':' on no'):'')+'" id="ansFb">'+
+      (ans?(ans.ok?'回答正确 · 积分 +20<br>'+p.why:'还差一点，再读一次线索里最关键的那个动作。<br>提示：它可以“站着不动”，也可以“开口说话”。'):'')+'</div>'+
+    (ans&&ans.ok?'<button class="btn btn-fill btn-block" style="margin-top:16px" data-act="nextpuzzle">'+(S.solved.length>=PUZZLES.length?'查看通关结果':'下一关')+'</button>':'')+
+    '<p class="note-box">解谜内容为校园观察类线索，答案均指向校园地标与公共空间，不涉及具体史实。</p>'+
+    '<div style="height:16px"></div></div>';
+}
+
+/* ================= 商城 ================= */
+function goodCard(g){
+  return '<div class="good-card" data-act="nav:goods:'+g.id+'">'+
+    '<div class="g-art'+(isContain(g)?' contain':'')+'" style="background:'+g.tint+'">'+
+      (g.limited?'<span class="flag">'+g.limited+'</span>':'')+artHTML(g)+'</div>'+
+    '<div class="g-body"><b>'+g.name+'</b><div class="sub">'+g.sub+'</div>'+
+      '<div class="g-foot"><span class="price"><i>¥</i>'+money(g.price)+'</span>'+
+      '<button class="g-add" data-act="add:'+g.id+'" aria-label="加入购物车">+</button></div></div></div>';
+}
+var SHOP_CATS=['全部','文具','徽章','服饰','定制','限定'];
+function shopList(){
+  var q=(ui.q||'').trim();
+  var list=GOODS.filter(function(g){
+    if(ui.shopCat==='限定'&&!g.limited)return false;
+    if(ui.shopCat!=='全部'&&ui.shopCat!=='限定'&&g.cat!==ui.shopCat)return false;
+    if(q&&(g.name+g.sub+g.cat+g.desc.join('')).indexOf(q)<0)return false;
+    return true;
+  });
+  if(ui.shopSort==='价格')list=list.slice().sort(function(a,b){return a.price-b.price;});
+  if(ui.shopSort==='销量')list=list.slice().sort(function(a,b){return b.sold-a.sold;});
+  return list;
+}
+function shopGridHTML(){
+  var list=shopList();
+  if(!list.length)return '<div class="grid-empty">没有找到相关文创<br><span>换个词试试，或看看「限定」系列</span></div>';
+  return list.map(goodCard).join('');
+}
+function vShop(){
+  var cnt=cartCount(), list=shopList();
+  return '<div class="sticky-chips">'+
+      '<div class="search-bar"><span class="ic">'+I.search+'</span>'+
+        '<input id="shopQ" type="text" placeholder="搜索文创 / 校训 / 钟楼" value="'+esc(ui.q||'')+'"></div>'+
+      '<div class="chips-row">'+
+      SHOP_CATS.map(function(c){return '<button class="chip'+(ui.shopCat===c?' on':'')+'" data-act="cat:'+c+'">'+c+'</button>';}).join('')+
+    '</div></div>'+
+    '<div class="sort-row"><span id="shopCount">共 '+list.length+' 件 · 校园蓝与米白留白</span><div class="sorts">'+
+      ['推荐','价格','销量'].map(function(s){return '<button class="'+(ui.shopSort===s?'on':'')+'" data-act="sort:'+s+'">'+s+'</button>';}).join('')+
+    '</div></div>'+
+    '<div class="goods-grid" id="goodsGrid">'+shopGridHTML()+'</div>'+
+    (cnt?('<div class="cartbar"><div class="ci" data-act="nav:cart">'+I.cart+'<em>'+cnt+'</em></div>'+
+      '<div class="sum">合计 <b>¥'+money(cartTotal())+'</b></div>'+
+      '<button data-act="nav:cart">去结算</button></div>'):'')+
+    '<div style="height:8px"></div>';
+}
+function vGoods(p){
+  var g=byId(GOODS,p.id)||GOODS[0];
+  var spec=g.specs[ui.goodsSpec]||g.specs[0];
+  var art=isContain(g)?
+    '<div class="g-art contain" style="height:100%;background:'+g.tint+'">'+artHTML(g)+'</div>':
+    (g.art.indexOf('img:')===0?'<img src="'+IMG[g.art.slice(4)]+'" alt="">':
+      '<div class="d-hero" style="background:'+g.tint+'">'+artHTML(g)+'</div>');
+  var inCart=S.cart[g.id]?S.cart[g.id].qty:0;
+  return '<div class="gallery">'+art+
+      (g.limited?'<span style="position:absolute;left:14px;top:14px" class="tag">'+g.limited+'</span>':'')+
+      '<div class="dots"><i class="on"></i><i></i><i></i></div></div>'+
+    '<div class="d-body">'+
+      '<div class="d-price"><span class="price"><i>¥</i>'+money(g.price)+'</span>'+
+        '<span class="old">¥'+money(g.price*1.35)+'</span>'+
+        '<span class="sold">已售 '+g.sold+'</span></div>'+
+      '<h2 class="d-title">'+g.name+'</h2>'+
+      '<p class="d-sub">'+g.sub+'</p>'+
+      '<div class="d-tags"><span class="tag blue">'+g.cat+'</span><span class="tag line">7 天无理由</span><span class="tag line">校园自提</span>'+
+        (inCart?'<span class="tag">购物车已有 '+inCart+' 件</span>':'')+'</div>'+
+      '<div class="d-spec"><h4>选择规格</h4><div class="spec-row">'+
+        g.specs.map(function(s,i){return '<button class="spec'+(ui.goodsSpec===i?' on':'')+'" data-act="spec:'+i+'">'+s+'</button>';}).join('')+
+      '</div></div>'+
+      '<div class="d-spec"><h4>购买数量</h4><div style="display:flex;align-items:center;justify-content:space-between">'+
+        '<div class="qty"><button data-act="qty:-1">−</button><span>'+ui.goodsQty+'</span><button data-act="qty:1">+</button></div>'+
+        '<span style="font-size:11px;color:var(--muted)">单价 ¥'+money(g.price)+' · 合计 <b style="color:var(--blue)">¥'+money(g.price*ui.goodsQty)+'</b></span></div></div>'+
+      '<div class="d-info"><ul>'+g.desc.map(function(d){return '<li>'+d+'</li>';}).join('')+'</ul></div>'+
+      (g.cat==='定制'?'<div class="card" style="margin-top:14px;padding:13px 14px;display:flex;align-items:center;gap:10px" data-act="nav:custom">'+
+        '<div style="flex:1"><b style="font-size:12.5px;font-weight:500">想换成自己的设计？</b>'+
+        '<span style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px">上传稿件与图片，平台代打样</span></div>'+
+        '<span style="font-size:11px;color:var(--blue)">去定制 ›</span></div>':'')+
+      '<p class="note-box">下单为演示流程，不会产生真实扣款；价格与规格依据方案中的四档定价设置。</p>'+
+      '<div style="height:16px"></div>'+
+    '</div>'+
+    '<div class="d-bar">'+
+      '<button class="ico" data-act="goTab:shop">'+I.grid+'<span>商城</span></button>'+
+      '<button class="ico" data-act="nav:cart" style="position:relative">'+I.cart+'<span>购物车</span>'+
+        (cartCount()?'<em style="position:absolute;top:2px;right:6px;min-width:14px;height:14px;border-radius:7px;background:var(--gold);color:#fff;font-style:normal;font-size:9px;line-height:14px;text-align:center;padding:0 3px">'+cartCount()+'</em>':'')+'</button>'+
+      '<button class="btn btn-ghost" data-act="add:'+g.id+'">加入购物车</button>'+
+      '<button class="btn btn-fill" data-act="buy:'+g.id+'">立即购买</button></div>';
+}
+
+/* ================= 购物车 ================= */
+function cartLine(it){
+  return '<div class="cart-item"><div class="art" style="background:'+it.g.tint+'">'+artHTML(it.g)+'</div>'+
+    '<div class="inf"><div><b>'+it.g.name+'</b><div class="sp">'+it.spec+' · '+it.g.sub+'</div></div>'+
+      '<div class="ft"><span class="price"><i>¥</i>'+money(it.g.price)+'</span>'+
+        '<span style="display:flex;align-items:center;gap:10px">'+
+          '<span class="qty"><button data-act="cartqty:'+it.g.id+':-1">−</button><span>'+it.qty+'</span><button data-act="cartqty:'+it.g.id+':1">+</button></span>'+
+          '<button data-act="cartdel:'+it.g.id+'" style="font-size:10.5px;color:var(--muted)">删除</button></span></div>'+
+    '</div></div>';
+}
+function vCart(){
+  var items=cartItems();
+  if(!items.length){
+    return '<div class="empty">'+I.cart+'<p>购物车还是空的</p>'+
+      '<button class="btn btn-fill" style="margin-top:16px" data-act="goTab:shop">去商城逛逛</button></div>';
+  }
+  var total=cartTotal(), off=total>=99?10:0;
+  return '<div class="pad" style="padding-top:12px">'+
+    '<div class="card" style="padding:2px 14px">'+items.map(cartLine).join('')+'</div>'+
+    '<div class="card" style="padding:10px 14px;margin-top:11px">'+
+      '<div class="sum-row"><span>商品合计</span><b>¥'+money(total)+'</b></div>'+
+      (off?'<div class="sum-row"><span>满 99 减 10</span><b style="color:var(--gold)">−¥'+money(off)+'</b></div>':
+        '<div class="sum-row"><span>再买 ¥'+money(99-total)+' 可减 10</span><b style="color:var(--muted)">—</b></div>')+
+      '<div class="sum-row"><span>校园自提 / 配送</span><b>免运费</b></div>'+
+      '<div style="border-top:1px dashed var(--line);margin-top:6px"><div class="sum-total">应付 <b>¥'+money(total-off)+'</b></div></div>'+
+    '</div>'+
+    '<p class="note-box">满 99 元自动减 10 元，优惠为演示规则。</p>'+
+    '<button class="btn btn-fill btn-block" style="margin-top:14px" data-act="nav:checkout">去结算（'+cartCount()+' 件）</button>'+
+    '<div style="height:20px"></div></div>';
+}
+
+/* ================= 确认订单 ================= */
+function vCheckout(){
+  var items=cartItems(),total=cartTotal(),off=total>=99?10:0;
+  if(!items.length)return '<div class="empty"><p>没有待结算的商品</p></div>';
+  return '<div class="pad" style="padding-top:12px">'+
+    '<div class="block"><h4>收货信息</h4><div class="addr"><div class="ic">'+I.loc+'</div>'+
+      '<div class="tx"><b>'+S.addr.name+' '+S.addr.phone+'</b><span>'+S.addr.text+'</span></div></div></div>'+
+    '<div class="block"><h4>商品清单</h4>'+items.map(function(it){
+      return '<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)">'+
+        '<div class="mini-art" style="background:'+it.g.tint+'">'+artHTML(it.g)+'</div>'+
+        '<div style="flex:1;min-width:0"><b style="font-size:12.5px;font-weight:500">'+it.g.name+'</b>'+
+          '<span style="display:block;font-size:10.5px;color:var(--muted)">'+it.spec+' × '+it.qty+'</span></div>'+
+        '<span class="price" style="font-size:13px">¥'+money(it.g.price*it.qty)+'</span></div>';
+    }).join('')+'</div>'+
+    '<div class="block"><h4>支付方式</h4>'+
+      ['微信支付','支付宝'].map(function(p){
+        return '<div class="pay-opt'+(ui.pay===p?' on':'')+'" data-act="paymethod:'+p+'">'+
+          '<span class="lg" style="background:'+(p==='微信支付'?'#3FAE72':'#1677FF')+'">'+(p==='微信支付'?'微':'支')+'</span>'+
+          '<span>'+p+'</span><span class="rd"></span></div>';
+      }).join('')+'</div>'+
+    '<div class="block"><h4>费用明细</h4>'+
+      '<div class="sum-row"><span>商品合计</span><b>¥'+money(total)+'</b></div>'+
+      '<div class="sum-row"><span>优惠</span><b style="'+(off?'color:var(--gold)':'color:var(--muted)')+'">'+(off?'−¥'+money(off):'满 99 减 10')+'</b></div>'+
+      '<div class="sum-row"><span>运费</span><b>¥0</b></div>'+
+      '<div class="sum-row" data-act="usepoints" style="align-items:center;cursor:pointer">'+
+        '<span>积分抵扣 <em style="font-style:normal;font-size:10px;color:var(--muted)">'+S.points+' 积分可用，100 抵 ¥5</em></span>'+
+        '<b style="display:flex;align-items:center;gap:6px;color:'+(ui.usePoints?'var(--blue)':'var(--muted)')+'">'+
+          (ui.usePoints?'−¥'+money(pointsDeduct()):'未使用')+
+          '<span class="sw'+(ui.usePoints?' on':'')+'"></span></b></div></div>'+
+    '<div style="height:70px"></div></div>'+
+    '<div class="pay-foot"><div class="t">应付<b>¥'+money(payable())+'</b></div>'+
+      '<button class="btn btn-fill" style="min-width:132px" data-act="submitorder">提交订单</button></div>';
+}
+
+/* ================= 下单结果 ================= */
+function vDone(){
+  var o=ui.order||(S.orders[0]||null);
+  if(!o)return '<div class="empty"><p>没有订单信息</p></div>';
+  var isEv=o.kind==='event', isCustom=o.kind==='custom';
+  var title=isEv?'报名成功':(isCustom?'定制需求已提交':'支付成功');
+  var sub=isEv?'活动开始前一天会再提醒你一次':(isCustom?'我们会在 1—2 个工作日内联系你确认稿件与报价':'演示订单已生成，可在我的订单中查看');
+  return '<div class="done-wrap">'+
+    '<div class="done-badge">'+I.check+'</div>'+
+    '<h3>'+title+'</h3><p>'+sub+'</p>'+
+    '<div class="ticket">'+
+      '<div class="r"><span>单号</span><b class="mono">'+o.no+'</b></div>'+
+      '<div class="r"><span>'+(isEv?'活动':'商品')+'</span><b style="max-width:62%;text-align:right">'+o.titleText+'</b></div>'+
+      (isEv?'':'<div class="r"><span>金额</span><b>¥'+money(o.total)+'</b></div>')+
+      '<div class="r"><span>时间</span><b>'+o.time+'</b></div>'+
+      '<div class="r"><span>状态</span><b style="color:var(--blue)">'+o.status+'</b></div>'+
+      '<div class="code"><div><span style="font-size:10.5px;color:var(--muted);display:block">凭此码核销</span>'+
+        '<b style="font-family:var(--serif);font-size:13px;letter-spacing:.1em">'+o.no.slice(-8)+'</b></div><div class="qr"></div></div>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px;margin-top:24px">'+
+      '<button class="btn btn-ghost" style="flex:1" data-act="'+(isEv?'goTab:event':'goTab:shop')+'">'+(isEv?'看看其他活动':'继续逛逛')+'</button>'+
+      '<button class="btn btn-fill" style="flex:1" data-act="nav:orders">查看订单</button></div>'+
+    '<p class="note-box" style="text-align:center;margin-top:18px">演示环境：不产生真实交易与真实凭证</p></div>';
+}
+
+/* ================= 共创广场 ================= */
+function stateTag(s){
+  var cls=s==='已量产'?'':(s==='评选中'?'blue':'line');
+  return '<span class="tag '+cls+'">'+s+'</span>';
+}
+function workRow(w){
+  var liked=!!S.likes[w.id];
+  return '<div class="work-card">'+
+    '<div class="art" data-act="nav:work:'+w.id+'">'+
+      (w.goods?'<img src="'+IMG[byId(GOODS,w.goods).art.slice(4)||'hero']+'" alt="">':'<div class="ph">'+w.title.charAt(0)+'</div>')+'</div>'+
+    '<div class="inf" data-act="nav:work:'+w.id+'"><b>'+w.title+'</b>'+
+      '<div class="au">'+w.author+' · '+(w.likes+ (liked?1:0))+' 人喜欢</div>'+
+      '<div class="ft">'+stateTag(w.state)+'<span style="font-size:9.5px;color:var(--muted)">'+(w.goods?'已有同款在售':'尚未量产')+'</span></div></div>'+
+    '<button class="like'+(liked?' on':'')+'" data-act="likework:'+w.id+'" style="align-self:center;flex-direction:column;gap:2px">'+
+      I.heart+'<span>'+(w.likes+(liked?1:0))+'</span></button></div>';
+}
+function vCo(){
+  var tab=ui.coTab;
+  var body;
+  if(tab==='mine'){
+    body=S.myworks.length?S.myworks.map(function(w,i){
+      return '<div class="work-card"><div class="art"><div class="ph" style="background:linear-gradient(140deg,#C4A05E,#D9BE85)">'+w.title.charAt(0)+'</div></div>'+
+        '<div class="inf"><b>'+w.title+'</b><div class="au">'+w.cat+' · '+w.time+'</div>'+
+        '<div class="ft"><span class="tag '+(w.stage>=2?'':'blue')+'">'+['审核中','评选中','已量产'][w.stage]+'</span>'+
+        '<span style="font-size:9.5px;color:var(--muted)">'+(w.stage===2?'累计分成 ¥'+money(w.income||0):'预计 7 个工作日内出结果')+'</span></div></div>'+
+        '<span style="align-self:center;color:var(--muted)" data-act="nav:myworks">›</span></div>';
+    }).join(''):'<div class="empty">'+I.pen+'<p>还没有投稿</p><button class="btn btn-fill" style="margin-top:14px" data-act="nav:publish">去投稿</button></div>';
+  }else{
+    body=WORKS.map(workRow).join('');
+  }
+  return '<div class="seg"><button class="'+(tab==='plaza'?'on':'')+'" data-act="cotab:plaza">作品广场</button>'+
+      '<button class="'+(tab==='mine'?'on':'')+'" data-act="cotab:mine">我的投稿'+(S.myworks.length?' ('+S.myworks.length+')':'')+'</button></div>'+
+    '<div class="co-steps"><div class="st"><i>1</i>投稿</div><span class="line"></span>'+
+      '<div class="st"><i>2</i>评选</div><span class="line"></span><div class="st"><i>3</i>量产分成</div></div>'+
+    '<div class="pad" style="padding-top:4px">'+
+      '<p style="font-size:10.5px;color:var(--muted);line-height:1.8;background:rgba(31,73,125,.045);padding:9px 11px;border-radius:8px">'+
+        '稿件与图片可一次上传，评选通过后进入小批量量产，创作者按贡献获得收益分成。</p></div>'+
+    '<div class="pad" style="padding-top:6px">'+body+'</div>'+
+    '<div style="height:90px"></div>';
+}
+VIEWS.co.floats=function(){return '<button class="fab" data-act="nav:publish">'+I.pen+'<span>投稿</span></button>';};
+
+function vWork(p){
+  var w=byId(WORKS,p.id)||WORKS[0];
+  var liked=!!S.likes[w.id];
+  var g=w.goods?byId(GOODS,w.goods):null;
+  var cover=g?artHTML(g):(w.title.charAt(0));
+  return '<div style="height:240px;position:relative;overflow:hidden;background:linear-gradient(150deg,#1F497D,#122A4A);display:flex;align-items:center;justify-content:center">'+
+      (g&&g.art.indexOf('img:')===0?'<img src="'+IMG[g.art.slice(4)]+'" style="width:100%;height:100%;object-fit:cover;opacity:.9" alt="">':
+        '<span style="width:110px;height:110px;display:block;color:#E4D5B6">'+(g?cover:'<span style="font-family:var(--serif);font-size:64px;color:rgba(255,255,255,.2)">'+w.title.charAt(0)+'</span>')+'</span>')+
+      '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,33,56,.1),rgba(14,33,56,.55))"></div>'+
+      '<span style="position:absolute;left:16px;bottom:14px;background:rgba(14,33,56,.72);color:#F0E3C6;font-size:10px;letter-spacing:.08em;padding:4px 10px;border-radius:100px">'+w.state+'</span></div>'+
+    '<div class="pad" style="padding-top:16px">'+
+      '<h2 style="font-family:var(--serif);font-size:20px;letter-spacing:.05em;color:var(--deep)">'+w.title+'</h2>'+
+      '<div style="display:flex;align-items:center;gap:9px;margin-top:8px">'+
+        '<span style="width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,#1F497D,#4E7DAE);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center">'+w.author.charAt(0)+'</span>'+
+        '<span style="font-size:11.5px;color:var(--ink2)">'+w.author+'</span>'+
+        '<span style="font-size:10px;color:var(--muted)">· 投稿于 12 月</span>'+
+        '<button class="like'+(liked?' on':'')+'" data-act="likework:'+w.id+'" style="margin-left:auto">'+I.heart+'<span>'+(w.likes+(liked?1:0))+'</span></button></div>'+
+      '<div class="divider"></div>'+
+      '<p style="font-size:13.5px;line-height:2;color:var(--ink2)">'+w.note+'</p>'+
+      '<div class="card" style="margin-top:16px;padding:14px">'+
+        '<div class="chk-line"><div class="ico">'+I.pen+'</div><div class="tx"><b style="font-weight:500">创作说明</b><span>稿件与图片一次上传，评选侧重点为文化贴合度与量产可行性</span></div></div>'+
+        '<div class="chk-line"><div class="ico">'+I.box+'</div><div class="tx"><b style="font-weight:500">量产方式</b><span>先小批量打样，验证后再补充标准 SKU</span></div></div>'+
+        '<div class="chk-line"><div class="ico">'+I.coin+'</div><div class="tx"><b style="font-weight:500">收益分成</b><span>按贡献核定比例，随订单结算按月度发放</span></div></div></div>'+
+      (g?'<div class="card" style="margin-top:12px;padding:12px 14px;display:flex;align-items:center;gap:11px" data-act="nav:goods:'+g.id+'">'+
+        '<div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:'+g.tint+';display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+artHTML(g)+'</div>'+
+        '<div style="flex:1"><b style="font-size:12.5px;font-weight:500">'+g.name+'</b>'+
+        '<span style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px">该作品的量产版本 · 已售 '+g.sold+'</span></div>'+
+        '<span class="price" style="font-size:14px"><i>¥</i>'+money(g.price)+'</span></div>':'')+
+      '<p class="note-box">作品与作者为演示数据，用于展示投稿—评选—量产—分成的完整链路。</p>'+
+      '<div style="height:16px"></div></div>';
+}
+
+function vPublish(){
+  return '<div class="pad" style="padding-top:14px">'+
+    '<div class="card" style="padding:4px 14px">'+
+      '<div class="form-item"><label>作品名称</label><input id="pTitle" type="text" placeholder="例如：钟楼黄昏 · 明信片" maxlength="20"></div>'+
+      '<div class="form-item"><label>投稿品类</label><div class="sel-wrap"><select class="sel" id="pCat">'+
+        ['书签 / 徽章','文具','服饰','明信片','其他'].map(function(c){return '<option>'+c+'</option>';}).join('')+
+      '</select></div></div>'+
+      '<div class="form-item"><label>设计说明</label><textarea id="pNote" placeholder="讲讲灵感来源、用了哪些元素，越具体越容易被选中"></textarea></div>'+
+      '<div class="form-item"><label>上传稿件与图片（可一次上传）</label>'+
+        '<div class="upload" id="pFileBox"><span style="width:20px;height:20px;display:block">'+I.upload+'</span><span>点击上传稿件 / 图片</span>'+
+        '<input type="file" id="pFile" accept="image/*,.pdf,.ai,.psd"></div></div>'+
+    '</div>'+
+    '<div class="card" style="padding:14px;margin-top:12px">'+
+      '<div style="font-size:11.5px;color:var(--muted);line-height:1.9">'+
+        '· 稿件需为原创，涉及校史素材请注明出处<br>· 评选周期约 7 个工作日，结果会在「我的投稿」里更新<br>· 入选后进入小批量量产，按贡献获得收益分成</div></div>'+
+    '<button class="btn btn-fill btn-block" style="margin-top:16px" data-act="dopublish">提交投稿</button>'+
+    '<p class="note-box">提交后可在「我的投稿」查看审核与评选进度。</p>'+
+    '<div style="height:18px"></div></div>';
+}
+
+function vMyWorks(){
+  if(!S.myworks.length)return '<div class="empty">'+I.pen+'<p>还没有投稿</p><button class="btn btn-fill" style="margin-top:14px" data-act="nav:publish">去投稿</button></div>';
+  return '<div class="pad" style="padding-top:14px">'+S.myworks.map(function(w){
+    var names=['投稿提交','内容审核','评选','量产与分成'];
+    var active=w.stage+1;
+    return '<div class="card" style="padding:14px;margin-bottom:11px">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+        '<b style="font-size:13.5px;font-weight:500">'+w.title+'</b>'+
+        '<span class="tag '+(w.stage>=2?'':'blue')+'">'+['审核中','评选中','已量产'][w.stage]+'</span></div>'+
+      '<div style="font-size:10.5px;color:var(--muted);margin-top:3px">'+w.cat+' · '+w.time+' 提交</div>'+
+      '<div class="steps-v" style="margin-top:12px">'+names.map(function(n,i){
+        return '<div class="st'+(i<=active?' on':'')+'"><b>'+n+'</b><span>'+(i<=w.stage?'已完成':(i===w.stage+1?'进行中':'待开始'))+'</span></div>';
+      }).join('')+'</div>'+
+      (w.stage===2?'<div class="sum-row" style="border-top:1px solid var(--line2);padding-top:9px"><span>累计分成</span><b style="color:var(--gold)">¥'+money(w.income||0)+'</b></div>':'')+
+      '</div>';
+  }).join('')+'<div style="height:16px"></div></div>';
+}
+
+/* ================= 活动 ================= */
+function vEvent(){
+  var cats=['全部','文化','研学','社团'];
+  var list=EVENTS.filter(function(e){return ui.evCat==='全部'||e.type===ui.evCat;});
+  var mine=EVENTS.filter(function(e){return S.bookings.indexOf(e.id)>=0;});
+  return '<div class="sticky-chips"><div class="chips-row">'+cats.map(function(c){
+      return '<button class="chip'+(ui.evCat===c?' on':'')+'" data-act="evcat:'+c+'">'+c+'</button>';}).join('')+'</div></div>'+
+    (mine.length?'<div class="pad" style="padding-top:12px"><div class="sec-h"><h3>我的预约</h3><span class="more">'+mine.length+' 场</span></div>'+
+      mine.map(function(e){
+        return '<div class="card" style="padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px">'+
+          '<div class="ev-date" style="width:42px;border-right:none;padding-right:0"><b style="font-size:18px">'+e.day+'</b><span>'+e.mon+'</span></div>'+
+          '<div style="flex:1;min-width:0"><b style="font-size:12.5px;font-weight:500;display:block">'+e.title+'</b>'+
+          '<span style="font-size:10.5px;color:var(--muted)">'+e.time+' · '+e.place+'</span></div>'+
+          '<button class="btn btn-ghost" style="height:28px;padding:0 11px;font-size:11px" data-act="nav:evdetail:'+e.id+'">凭证</button></div>';
+      }).join('')+'</div>':'')+
+    '<div class="pad" style="padding-top:12px">'+list.map(evCard).join('')+'</div>'+
+    '<p class="note-box" style="padding:0 16px 20px">活动由学院、社团与平台共同发布，报名后可在「我的预约」查看凭证。</p>';
+}
+
+function vEvDetail(p){
+  var e=byId(EVENTS,p.id)||EVENTS[0];
+  var booked=S.bookings.indexOf(e.id)>=0;
+  var full=e.joined>=e.quota;
+  var pct=Math.min(100,Math.round(e.joined/e.quota*100));
+  return '<div style="padding:22px 16px 6px;background:linear-gradient(135deg,#122A4A,#1F497D);color:#fff">'+
+      '<div style="display:flex;align-items:center;gap:12px">'+
+        '<div style="text-align:center;padding-right:14px;border-right:1px solid rgba(255,255,255,.18)">'+
+          '<b style="font-family:var(--serif);font-size:30px;display:block;line-height:1.1">'+e.day+'</b>'+
+          '<span style="font-size:10px;color:rgba(255,255,255,.6)">'+e.mon+' '+e.week+'</span></div>'+
+        '<div style="flex:1"><span class="tag" style="background:rgba(196,160,94,.22);color:#E4D5B6">'+e.type+' · '+e.tag+'</span>'+
+          '<h2 style="font-family:var(--serif);font-size:19px;letter-spacing:.06em;margin-top:7px;font-weight:600">'+e.title+'</h2></div></div>'+
+      '<div style="margin-top:16px;display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:rgba(255,255,255,.72)">'+
+        '<span style="display:flex;align-items:center;gap:7px"><span class="ic-s">'+I.clock+'</span>'+e.time+'</span>'+
+        '<span style="display:flex;align-items:center;gap:7px"><span class="ic-s">'+I.loc+'</span>'+e.place+'</span></div></div>'+
+    '<div class="pad" style="padding-top:14px">'+
+      '<div class="card" style="padding:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">'+
+          '<span style="font-size:12px;color:var(--ink2)">报名情况</span>'+
+          '<span style="font-size:11px;color:var(--muted)">已报 <b style="color:var(--blue)">'+e.joined+'</b> / '+e.quota+' 人</span></div>'+
+        '<div class="prog gold"><i style="width:'+pct+'%"></i></div>'+
+        '<div style="font-size:10.5px;color:var(--muted);margin-top:6px">'+(booked?'你已报名，请按时到场':'剩余名额 '+(e.quota-e.joined)+' 个')+'</div></div>'+
+      '<div class="sec-h" style="margin-top:20px"><h3>活动介绍</h3></div>'+
+      e.desc.map(function(d){return '<p style="font-size:13px;line-height:2;color:var(--ink2);margin-bottom:9px;text-indent:2em">'+d+'</p>';}).join('')+
+      '<div class="card" style="padding:14px;margin-top:6px">'+
+        '<div class="chk-line"><div class="ico">'+I.ticket+'</div><div class="tx"><b style="font-weight:500">预约须知</b><span>报名免费，活动开始前 1 天会提醒；如需取消请提前一天操作</span></div></div>'+
+        '<div class="chk-line"><div class="ico">'+I.coin+'</div><div class="tx"><b style="font-weight:500">参与积分</b><span>到场签到可获 10 积分，可用于商城抵扣</span></div></div></div>'+
+      '<div style="height:76px"></div></div>'+
+    '<div class="pay-foot"><div class="t">'+(booked?'已报名<b style="color:var(--blue);font-size:15px">凭证已生成</b>':'剩余名额<b>'+Math.max(0,e.quota-e.joined)+' 个</b>')+'</div>'+
+      (booked?'<button class="btn btn-ghost" style="min-width:110px" data-act="book:'+e.id+'">取消预约</button>':
+        '<button class="btn btn-fill" style="min-width:130px" data-act="book:'+e.id+'" '+(full?'disabled':'')+'>'+(full?'名额已满':'立即预约')+'</button>')+'</div>';
+}
+
+/* ================= 我的 ================= */
+function vMe(){
+  var listening=S.listened.length, solved=S.solved.length, checks=S.checkins.length;
+  return '<div class="me-head">'+
+      '<div class="me-row"><div class="me-av">文</div><div class="nm"><b>校园文脉体验官</b>'+
+        '<span>三明学院 · 汉语言文学 · 演示账号</span></div>'+
+        '<span class="tag" style="background:rgba(196,160,94,.22);color:#E4D5B6">Lv.2 文脉同行者</span></div>'+
+      '<div class="stat-3"><div><b>'+S.points+'</b><span>积分</span></div>'+
+        '<div><b>'+checks+'/4</b><span>打卡</span></div>'+
+        '<div><b>'+solved+'/3</b><span>解谜</span></div></div></div>'+
+    '<div class="pad" style="padding-top:16px">'+
+      '<div class="me-list">'+
+        meItem('nav:orders','box','我的订单','共 '+S.orders.length+' 笔',S.orders.length?'':'')+
+        meItem('nav:myworks','pen','我的投稿','共 '+S.myworks.length+' 件 · 已投产 '+S.myworks.filter(function(w){return w.stage===2;}).length+' 件','')+
+        meItem('goTab:event','calendar','我的预约','共 '+S.bookings.length+' 场活动','')+
+        meItem('nav:earnings','coin','我的收益','分成与积分钱包','可提现')+
+      '</div>'+
+      '<div class="me-list" style="margin-top:12px">'+
+        meItem('goTab:home','book','我的文脉足迹','听过 '+listening+' 期 · 打卡 '+checks+' 处','')+
+        meItem('nav:custom','spark','个人定制','上传设计，平台代打样','')+
+        meItem('nav:about','grid','关于这个原型','功能范围与数据说明','')+
+      '</div>'+
+      '<p class="note-box" style="text-align:center;margin-top:18px">数据保存在本机浏览器，仅用于演示</p>'+
+      '<div style="height:22px"></div></div>';
+}
+function meItem(act,ic,t,s,badge){
+  return '<div class="me-item" data-act="'+act+'"><div class="ic">'+I[ic]+'</div>'+
+    '<div class="tx">'+t+'<span>'+s+'</span></div>'+
+    (badge?'<span class="badge">'+badge+'</span>':'<span class="ar">›</span>')+'</div>';
+}
+
+function vOrders(){
+  if(!S.orders.length)return '<div class="empty">'+I.box+'<p>还没有订单</p><button class="btn btn-fill" style="margin-top:14px" data-act="goTab:shop">去商城</button></div>';
+  return '<div class="pad" style="padding-top:14px">'+S.orders.map(function(o){
+    var first=o.items[0];
+    var fg=first&&first.gid?byId(GOODS,first.gid):null;
+    return '<div class="order-card">'+
+      '<div class="order-top"><span>'+o.time+'</span><b>'+o.status+'</b></div>'+
+      (first?'<div class="order-goods"><div class="art" style="'+(fg?('background:'+fg.tint):'')+'">'+(fg?artHTML(fg):'')+'</div>'+
+        '<div class="tx">'+o.titleText+'<span>'+(fg?fg.sub:(first.spec||''))+'</span></div></div>':'')+
+      '<div class="order-foot"><span>单号 '+o.no+'</span>'+
+        (o.status==='待发货'?'<button class="mini-btn" data-act="confirm:'+o.no+'">确认收货</button>':'')+
+        (o.status==='已预约'?'<button class="mini-btn" data-act="confirm:'+o.no+'">到场核销</button>':'')+
+        '<b>'+(o.total>0?'¥'+money(o.total):'免费')+'</b></div></div>';
+  }).join('')+'<div style="height:16px"></div></div>';
+}
+
+function vEarnings(){
+  var produced=S.myworks.filter(function(w){return w.stage===2;});
+  var total=produced.reduce(function(a,w){return a+(w.income||0);},0);
+  return '<div class="pad" style="padding-top:16px">'+
+    '<div class="card" style="padding:20px 18px;background:linear-gradient(135deg,#122A4A,#1F497D);border:none;color:#fff">'+
+      '<span style="font-size:10.5px;color:rgba(255,255,255,.6);letter-spacing:.14em">累计收益（元）</span>'+
+      '<div style="font-family:var(--serif);font-size:34px;letter-spacing:.02em;margin-top:4px">'+money(total)+'</div>'+
+      '<div style="display:flex;gap:20px;margin-top:12px;font-size:10.5px;color:rgba(255,255,255,.62)">'+
+        '<span>已结算 ¥'+money(total*0.6)+'</span><span>待结算 ¥'+money(total*0.4)+'</span></div></div>'+
+    '<div class="sec-h" style="margin-top:20px"><h3>收益明细</h3></div>'+
+    (produced.length?produced.map(function(w){
+      return '<div class="chk-line"><div class="ico">'+I.coin+'</div>'+
+        '<div class="tx"><b style="font-weight:500">'+w.title+'</b><span>'+w.time+' 起量产 · 按贡献核定比例</span></div>'+
+        '<span class="st gold">+¥'+money(w.income||0)+'</span></div>';
+    }).join(''):'<div class="card" style="padding:16px;font-size:12px;color:var(--muted);line-height:1.9">还没有量产作品。作品通过评选并进入量产后，收益会按订单结算，按月结算。</div>')+
+    '<div class="card" style="padding:14px;margin-top:12px"><div style="font-size:11px;letter-spacing:.14em;color:var(--gold);margin-bottom:8px">分成规则（演示）</div>'+
+      '<div style="font-size:11.5px;color:var(--ink2);line-height:1.95">'+
+        '· 作品入选量产：按设计贡献核定比例，不设固定稿费<br>'+
+        '· 每笔订单扣除成本后按比例结算<br>'+
+        '· 月度结算，满 50 元可提现<br>'+
+        '· 学生创作者与平台共同署名</div></div>'+
+    '<div style="height:18px"></div></div>';
+}
+
+function vCustom(){
+  var ci=ui.customCat||0;
+  var cat=CUSTOM_CATS[ci];
+  var qty=ui.customQty||cat.min;
+  var price=cat.price*qty;
+  return '<div class="pad" style="padding-top:14px">'+
+    '<div class="card" style="padding:4px 14px">'+
+      '<div class="form-item"><label>定制品类</label><div class="chips-row">'+
+        CUSTOM_CATS.map(function(c,i){return '<button class="chip'+(ci===i?' on':'')+'" data-act="ccat:'+i+'">'+c.k+'</button>';}).join('')+'</div>'+
+        '<p style="font-size:10px;color:var(--muted);margin-top:6px">最低起订 '+cat.min+' 件 · 单价 ¥'+cat.price+'</p></div>'+
+      '<div class="form-item"><label>数量</label><div class="qty"><button data-act="cqty:-1">−</button><span>'+qty+'</span><button data-act="cqty:1">+</button></div></div>'+
+      '<div class="form-item"><label>上传设计稿（稿件与图片可一起上传）</label>'+
+        '<div class="upload" id="cFileBox"><span style="width:20px;height:20px;display:block">'+I.upload+'</span><span>点击上传稿件 / 参考图</span>'+
+        '<input type="file" id="cFile" accept="image/*,.pdf,.ai,.psd"></div></div>'+
+      '<div class="form-item"><label>定制说明</label><textarea id="cNote" placeholder="想印在哪里、用什么颜色、有没有参考样式…"></textarea></div>'+
+    '</div>'+
+    '<div class="quote"><span>预估报价<br><span style="font-size:9.5px">按当前品类与数量估算</span></span><b>¥'+money(price)+'</b></div>'+
+    '<p class="note-box">实际报价以打样确认后的为准；定制款按设计单独报价，量产后可转为共创作品。</p>'+
+    '<button class="btn btn-fill btn-block" style="margin-top:14px" data-act="customsubmit">提交定制需求</button>'+
+    '<div style="height:18px"></div></div>';
+}
+
+function vAbout(){
+  return '<div class="pad" style="padding-top:18px">'+
+    '<div style="display:flex;align-items:center;gap:12px"><img src="'+IMG.logo+'" style="width:44px;height:44px;object-fit:contain" alt="">'+
+      '<div><b style="font-family:var(--serif);font-size:16px;letter-spacing:.08em;color:var(--deep)">文脉三明</b>'+
+      '<span style="display:block;font-size:10.5px;color:var(--muted)">校园文脉文创 App · 交互原型</span></div></div>'+
+    '<div class="card" style="padding:16px;margin-top:16px;font-size:12.5px;line-height:2;color:var(--ink2)">'+
+      '本原型依据《文脉三明·校园文脉文创 App 创业方案》中的四大功能搭建：'+
+      '<b style="color:var(--deep);font-weight:500">文脉数字博物馆</b>（有声校史、校园打卡、文脉解谜）、'+
+      '<b style="color:var(--deep);font-weight:500">文创商城</b>（分类、规格、购物车、下单、个人定制）、'+
+      '<b style="color:var(--deep);font-weight:500">共创广场</b>（投稿、评选、量产、分成）、'+
+      '<b style="color:var(--deep);font-weight:500">活动中心</b>（发布、预约、凭证）。</div>'+
+    '<div class="card" style="padding:16px;margin-top:12px">'+
+      '<div style="font-size:11px;letter-spacing:.14em;color:var(--gold);margin-bottom:8px">数据说明</div>'+
+      '<div style="font-size:11.5px;color:var(--ink2);line-height:1.95">'+
+        '· 校史音频为模拟播放，正文为演示文本<br>'+
+        '· 商品、价格、活动、作品均为演示数据<br>'+
+        '· 下单、支付、投稿、预约不产生真实交易<br>'+
+        '· 你的操作保存在本机浏览器，可随时重置</div></div>'+
+    '<button class="btn btn-ghost btn-block" style="margin-top:16px" data-act="reset">重置演示数据</button>'+
+    '<p class="note-box" style="text-align:center;margin-top:14px">文脉三明 · 人民当家作组</p>'+
+    '<div style="height:22px"></div></div>';
+}
+
+/* ================= 业务动作 ================= */
+function addCart(id,qty,spec){
+  var g=byId(GOODS,id);if(!g)return;
+  var sp=spec||g.specs[ui.goodsSpec]||g.specs[0];
+  var q=qty||(cur.name==='goods'?ui.goodsQty:1);
+  if(!S.cart[id])S.cart[id]={qty:0,spec:sp};
+  S.cart[id].qty+=q;S.cart[id].spec=sp;
+  save();toast('已加入购物车 · '+g.name);
+}
+function pointsDeduct(){
+  if(!ui.usePoints)return 0;
+  var total=cartTotal();
+  var usable=Math.floor(S.points/100)*5;
+  return Math.round(Math.min(usable,total*0.3)*10)/10;
+}
+function payable(){
+  var total=cartTotal(),off=total>=99?10:0;
+  return Math.max(0,Math.round((total-off-pointsDeduct())*10)/10);
+}
+function submitOrder(){
+  var items=cartItems();
+  if(!items.length){toast('购物车是空的');return;}
+  var total=cartTotal(),off=total>=99?10:0;
+  var use=pointsDeduct();
+  var o={no:orderNo(),time:today(),total:total-off-use,status:'待发货',pay:ui.pay,kind:'goods',
+    titleText:items.length>1?(items[0].g.name+' 等 '+items.length+' 件'):items[0].g.name,
+    items:items.map(function(it){return {gid:it.g.id,name:it.g.name,price:it.g.price,qty:it.qty,spec:it.spec};})};
+  if(use>0)S.points=Math.max(0,S.points-use/5*100);
+  S.orders.unshift(o);S.cart={};S.points+=Math.round(o.total);save();
+  ui.order=o;go('done',{},true);
+}
+function bookEvent(id){
+  var e=byId(EVENTS,id);if(!e)return;
+  var i=S.bookings.indexOf(id);
+  if(i>=0){
+    S.bookings.splice(i,1);e.joined=Math.max(0,e.joined-1);save();toast('已取消预约');redraw();
+  }else{
+    if(e.joined>=e.quota){toast('名额已满');return;}
+    S.bookings.push(id);e.joined+=1;S.points+=10;save();
+    ui.order={no:orderNo(),time:today(),total:0,status:'已预约',kind:'event',titleText:e.title,items:[]};
+    S.orders.unshift(ui.order);save();
+    toast('预约成功 · 积分 +10');
+    go('done',{},true);
+  }
+}
+
+/* ================= 事件委托 ================= */
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest?ev.target.closest('[data-act]'):null;
+  if(!el)return;
+  var parts=el.getAttribute('data-act').split(':');
+  var act=parts[0],a=parts[1],b=parts[2];
+  switch(act){
+    case 'tab': goTab(a);break;
+    case 'goTab': goTab(a);break;
+    case 'nav': go(a,b?{id:b}:{});break;
+    case 'back': back();break;
+    case 'checkin':{
+      var l=byId(LANDS,a);if(!l)break;
+      var idx=S.checkins.indexOf(a);
+      if(idx>=0){toast('这里已经打过卡了');break;}
+      S.checkins.push(a);S.points+=10;
+      if(S.checkins.length>=LANDS.length){S.points+=30;save();redraw();
+        toast('集齐 4 处地标 · 解锁「文脉同行者」 · 积分 +40');break;}
+      save();redraw();toast('打卡成功 · '+l.name+' 积分 +10');break;
+    }
+    case 'play': playStory(a);break;
+    case 'seek':{
+      var s=byId(STORIES,player.id);
+      if(!s)break;
+      player.t=Math.min(s.durSec,Math.max(0,player.t+parseInt(a,10)));
+      updatePlayer();break;
+    }
+    case 'answer':{
+      var pz=byId(PUZZLES,a);if(!pz)break;
+      var choice=parseInt(b,10);
+      var ok=choice===pz.ans;
+      ui.answer={id:a,choice:choice,ok:ok};
+      if(ok&&S.solved.indexOf(a)<0){S.solved.push(a);S.points+=20;save();}
+      redraw();break;
+    }
+    case 'nextpuzzle': ui.answer=null;redraw();break;
+    case 'cat': ui.shopCat=a;redraw();break;
+    case 'sort': ui.shopSort=a;redraw();break;
+    case 'spec': ui.goodsSpec=parseInt(a,10);redraw();break;
+    case 'qty': ui.goodsQty=Math.max(1,Math.min(20,ui.goodsQty+parseInt(a,10)));redraw();break;
+    case 'add': addCart(a);redraw();break;
+    case 'buy': addCart(a);go('checkout',{},true);break;
+    case 'cartqty':{
+      var c=S.cart[a];if(!c)break;
+      c.qty+=parseInt(b,10);
+      if(c.qty<=0)delete S.cart[a];
+      save();redraw();break;
+    }
+    case 'cartdel': delete S.cart[a];save();redraw();toast('已删除');break;
+    case 'paymethod': ui.pay=a;redraw();break;
+    case 'usepoints': ui.usePoints=!ui.usePoints;redraw();break;
+    case 'submitorder': submitOrder();break;
+    case 'confirm':{
+      var od=null;
+      S.orders.forEach(function(x){if(x.no===a)od=x;});
+      if(!od)break;
+      od.status=od.kind==='event'?'已核销':'已完成';
+      save();redraw();toast('状态已更新');break;
+    }
+    case 'book': bookEvent(a);break;
+    case 'likework':{
+      var w=byId(WORKS,a);if(!w)break;
+      S.likes[a]=!S.likes[a];save();redraw();break;
+    }
+    case 'cotab': ui.coTab=a;redraw();break;
+    case 'evcat': ui.evCat=a;redraw();break;
+    case 'ccat': ui.customCat=parseInt(a,10);ui.customQty=0;redraw();break;
+    case 'cqty':{
+      var cat=CUSTOM_CATS[ui.customCat||0];
+      var q=(ui.customQty||cat.min)+parseInt(a,10)*Math.max(1,Math.round(cat.min/4));
+      ui.customQty=Math.max(cat.min,q);redraw();break;
+    }
+    case 'dopublish': doPublish();break;
+    case 'customsubmit': doCustom();break;
+    case 'reset': resetAll();break;
+    case 'close': closeSheet();break;
+  }
+});
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(t&&t.id==='shopQ'){
+    ui.q=t.value;
+    var g=document.getElementById('goodsGrid');
+    if(g)g.innerHTML=shopGridHTML();
+    var c=document.getElementById('shopCount');
+    if(c)c.textContent='共 '+shopList().length+' 件 · 校园蓝与米白留白';
+  }
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.id==='pFile'||t.id==='cFile'){
+    var box=t.id==='pFile'?document.getElementById('pFileBox'):document.getElementById('cFileBox');
+    if(!box)return;
+    var f=t.files&&t.files[0];
+    if(!f)return;
+    box.classList.add('has');
+    if(/^image\//.test(f.type)){
+      var url=URL.createObjectURL(f);
+      box.innerHTML='<img src="'+url+'" alt=""><span style="position:absolute;bottom:0;left:0;right:0;background:rgba(14,33,56,.62);color:#fff;font-size:9.5px;padding:3px 6px;text-align:center">'+esc(f.name)+'</span>';
+    }else{
+      box.innerHTML='<span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;color:var(--blue)">'+I.check+'</span>'+
+        '<span style="font-size:10px;color:var(--ink2);padding:0 10px;text-align:center;word-break:break-all">'+esc(f.name)+'</span>';
+    }
+  }
+});
+function doPublish(){
+  var t=document.getElementById('pTitle'),note=document.getElementById('pNote'),cat=document.getElementById('pCat');
+  var title=t?t.value.trim():'';
+  if(!title){toast('先给作品起个名字');if(t)t.focus();return;}
+  S.myworks.unshift({title:title,cat:cat?cat.value:'其他',note:note?note.value.trim():'',stage:0,time:today(),income:0});
+  save();toast('投稿已提交，进入审核');ui.coTab='mine';go('myworks',{},true);
+}
+function doCustom(){
+  var note=document.getElementById('cNote');
+  var cat=CUSTOM_CATS[ui.customCat||0];
+  var qty=ui.customQty||cat.min;
+  var total=cat.price*qty;
+  var o={no:orderNo(),time:today(),total:total,status:'待报价',kind:'custom',
+    titleText:'定制 · '+cat.k+' × '+qty,items:[{name:'定制 '+cat.k,qty:qty,spec:qty+' 件',g:null}]};
+  S.orders.unshift(o);save();ui.order=o;go('done',{},true);
+  if(note)note.value='';
+}
+function resetAll(){
+  S=defaults();save();ui={shopCat:'全部',shopSort:'推荐',coTab:'plaza',evCat:'全部',goodsSpec:0,goodsQty:1,pay:'微信支付',answer:null,order:null,customCat:0,customQty:0};
+  toast('演示数据已重置');goTab('home');
+}
+
+/* ================= 音频模拟 ================= */
+function playStory(id){
+  var s=byId(STORIES,id);if(!s)return;
+  if(player.id!==id){player.id=id;player.t=0;}
+  player.playing=!player.playing;
+  if(player.playing){
+    if(S.listened.indexOf(id)<0){S.listened.push(id);save();}
+    startTimer();
+  }else{stopTimer();}
+  updatePlayer();
+}
+function startTimer(){
+  stopTimer();
+  player.timer=setInterval(function(){
+    var s=byId(STORIES,player.id);if(!s)return;
+    player.t+=1;
+    if(player.t>=s.durSec){player.t=s.durSec;player.playing=false;stopTimer();toast('本期故事已听完');}
+    updatePlayer();
+  },1000);
+}
+function stopTimer(){if(player.timer){clearInterval(player.timer);player.timer=null;}}
+function updatePlayer(){
+  var s=byId(STORIES,player.id);if(!s)return;
+  var bar=document.getElementById('pbar');
+  if(bar)bar.style.width=Math.min(100,player.t/s.durSec*100)+'%';
+  var tm=document.getElementById('ptime');
+  if(tm)tm.textContent=fmt(player.t);
+  var btn=document.getElementById('playBtn');
+  if(btn)btn.innerHTML='<span style="display:flex;width:19px;height:19px">'+(player.playing?I.pause:I.play)+'</span>';
+}
+
+/* ================= 隐藏预览器附加徽标 ================= */
+function stripPreviewBadge(){
+  document.querySelectorAll('[data-miaoda-overlay]').forEach(function(host){
+    var sr=host.shadowRoot;
+    if(!sr||sr.__wmHidden)return;
+    try{
+      var st=document.createElement('style');
+      st.textContent='.ccm-header-watermark{display:none!important}';
+      sr.appendChild(st);sr.__wmHidden=1;
+    }catch(e){}
+  });
+}
+function stripCommentLayer(){
+  document.querySelectorAll('iframe#miaoda-html-comment,iframe[src*="comment.doubao.link"]').forEach(function(f){
+    f.style.setProperty('display','none','important');
+    f.setAttribute('aria-hidden','true');
+  });
+  document.querySelectorAll('#ccm-html-header-ssr,[data-ccm-header-backdrop],.ccm-header-shell,.ccm-header-watermark').forEach(function(el){
+    el.style.setProperty('display','none','important');
+  });
+}
+stripCommentLayer();
+setTimeout(stripCommentLayer,600);
+setTimeout(stripCommentLayer,2000);
+stripPreviewBadge();
+setTimeout(stripPreviewBadge,300);
+setTimeout(stripPreviewBadge,1200);
+try{
+  new MutationObserver(function(){stripPreviewBadge();stripCommentLayer();}).observe(document.body,{childList:true,subtree:false});
+}catch(e){}
+
+/* ================= 启动 ================= */
+draw(false);
+if(!S.listened.length&&S.checkins.length===0){/* 首次进入保持默认 */}
+})();
+</script>
+</body>
+</html>
